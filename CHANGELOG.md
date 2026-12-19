@@ -1,0 +1,39 @@
+# Journal des versions
+
+Domo Hub suit le [versionnage sémantique](https://semver.org/lang/fr/) : une version majeure peut
+demander de modifier `maison.json`, une version mineure ajoute sans rien casser, un correctif
+ne change que le comportement fautif.
+
+## 1.1.1 — 19/12/2026
+
+- Sécurité : une commande doit arriver en `application/json`. Un site web ouvert dans un navigateur de la
+  maison ne peut plus en poster une à l'insu de l'habitant. La tablette n'est pas concernée ; un script qui
+  appelle `/api/action` doit envoyer cet en-tête.
+- Première version disponible sur GitHub.
+
+## 1.1.0 — 17/12/2026
+
+- Espace « Accueil », ouvert au démarrage : météo et prévisions, températures intérieures et
+  extérieure, lumières allumées, alertes et sécurité, énergie, musique en cours, ambiances, en cartes
+  (1 colonne sur téléphone, 3 sur tablette, 4 sur grand écran). L'Accueil d'une extension le remplace.
+- Type d'appareil `meteo` (entité `weather.*`), simulé sans Home Assistant.
+- Lecteurs multimédia : titre et artiste du morceau en cours.
+
+## 1.0.0 — 17/12/2026
+
+Première version publiée, en logiciel libre sous licence MIT. Domo Hub s'appelait jusqu'ici « Kutimo Hub ».
+
+- Tablette par pièce : lampes (intensité), volets, chauffage, prises, serrure, alarme, lecteurs
+  multimédia, aspirateur, capteurs (mouvement, ouverture, fuite, fumée) et mesures.
+- Ambiances en une touche, automatismes (heure ou changement d'état, conditions, sans cascade),
+  journal des 15 derniers événements.
+- Alertes : bandeau sur la tablette jusqu'à acquittement, notification sur les téléphones par
+  l'application Home Assistant.
+- Espace « Énergie » (puissance, énergie du jour, courbes des 24 h) et espace « Caméras »
+  (Home Assistant ou go2rtc, relayées par le hub).
+- Mode nuit de la tablette ; textes en français, anglais, espagnol et allemand.
+- Home Assistant source de vérité : état relu après chaque commande, entité muette affichée
+  « Indisponible ».
+- Simulation complète sans Home Assistant, pour essayer avant d'installer.
+- Installable sur l'écran d'accueil de la tablette (manifeste et icônes).
+- Modèle de service systemd `domo-hub.service`, archive `.tgz` vérifiée.

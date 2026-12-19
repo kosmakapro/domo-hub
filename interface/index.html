@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12121c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Domo Hub">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <title>Domo Hub</title>
+  <link rel="stylesheet" href="tablette.css">
+  <style>
+    html, body { height: 100%; margin: 0; background: #12121c; }
+    #hub { height: 100%; }
+    .attente { display: grid; place-items: center; height: 100%; color: #9a9ab4; font: 15px system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <main id="hub"><p class="attente">Connexion au hub…</p></main>
+  <script>
+    // Safari d'avant iOS 14 (vieilles tablettes murales) n'a pas replaceChildren : sans lui, rien ne s'affiche.
+    if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function () { while (this.firstChild) this.removeChild(this.firstChild); this.append.apply(this, arguments); };
+  </script>
+  <script type="module">
+    import { monterTablette } from './tablette.js';
+    import { connecter } from './connexion.js';
+
+    const racine = document.getElementById('hub');
+    const langue = new URLSearchParams(location.search).get('langue') || document.documentElement.lang;
+    // Une extension cassée ne doit pas priver de la maison : on la saute.
+    async function panneauxExtension(source) {
+      if (!source.extension) return [];
+      try { return (await import('./extension/tablette.js')).panneaux({ langue }); }
+      catch (e) { console.error('[hub] extension ignorée :', e); return []; }
+    }
+    // Le hub peut redémarrer avant la tablette : on réessaie jusqu'à ce qu'il réponde.
+    async function demarrer() {
+      try {
+        const source = await connecter();
+        monterTablette(racine, { source, langue, panneaux: await panneauxExtension(source) });
+      } catch (e) {
+        console.error('[hub]', e);
+        racine.innerHTML = '<p class="attente">Le hub ne répond pas, nouvel essai dans quelques secondes…</p>';
+        racine.firstChild.title = String(e && e.message); // visible à l'inspecteur, pour diagnostiquer une vieille tablette
+        setTimeout(demarrer, 5000);
+      }
+    }
+    demarrer();
+  </script>
+</body>
+</html>

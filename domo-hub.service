@@ -1,0 +1,18 @@
+# Domo Hub : à copier dans /etc/systemd/system/domo-hub.service (voir README, « Service systemd »).
+# Remplacer « domo » par le compte qui fait tourner le hub et /opt/domo-hub par le dossier d'installation.
+[Unit]
+Description=Domo Hub (tablette de la maison)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=domo
+WorkingDirectory=/opt/domo-hub
+# HA_URL et HA_TOKEN (jeton longue durée de Home Assistant), lisible par root seul.
+EnvironmentFile=/etc/domo-hub.env
+ExecStart=/usr/bin/node serveur/index.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

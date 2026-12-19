@@ -1,0 +1,243 @@
+/* Tablette Domo Hub. Toutes les règles sont sous .kh : la même feuille est chargée telle
+   quelle par la démo de kutimo.fr, au milieu des styles du site. */
+.kh {
+  --kh-fond: #12121c;
+  --kh-carte: #1d1d2b;
+  --kh-carte-2: #262638;
+  --kh-trait: #34344a;
+  --kh-texte: #ececf6;
+  --kh-doux: #9a9ab4;
+  --kh-accent: #7b7bf0;
+  --kh-chaud: #ffb547;
+  --kh-froid: #5fb8ff;
+  --kh-alerte: #ff7a6b;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 18px;
+  overflow: hidden;
+  background: var(--kh-fond);
+  color: var(--kh-texte);
+  font: 15px/1.35 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.kh *, .kh *::before, .kh *::after { box-sizing: border-box; }
+.kh button { font: inherit; color: inherit; cursor: pointer; }
+.kh button:disabled { cursor: default; }
+.kh :focus-visible { outline: 2px solid var(--kh-accent); outline-offset: 2px; }
+.kh svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.kh-tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 18px; }
+.kh-horloge { display: flex; flex-direction: column; }
+.kh-heure { font-size: 34px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.kh-date { margin-top: 4px; color: var(--kh-doux); font-size: 13px; text-transform: capitalize; }
+.kh-resume { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kh-puce { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--kh-carte); color: var(--kh-doux); font-size: 12.5px; }
+.kh-puce svg { width: 15px; height: 15px; }
+.kh-puce.kh-vif { color: var(--kh-chaud); }
+
+.kh-defile { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px 6px; }
+.kh-bloc { margin-bottom: 14px; }
+.kh-ambiances { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.kh-ambiance { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--kh-trait); border-radius: 14px; background: var(--kh-carte); transition: background .15s, transform .1s; }
+.kh-ambiance:hover { background: var(--kh-carte-2); }
+.kh-ambiance:active { transform: scale(.97); }
+.kh-ambiance svg { color: var(--kh-accent); width: 17px; height: 17px; }
+
+.kh-onglets { position: sticky; top: 0; z-index: 1; display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding: 4px 0 8px; background: var(--kh-fond); scrollbar-width: none; }
+.kh-onglet { flex: none; padding: 7px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--kh-doux); font-size: 14px; }
+.kh-onglet[aria-pressed="true"] { background: var(--kh-texte); color: var(--kh-fond); font-weight: 600; }
+
+.kh-espaces { position: static; margin: -4px 0 0; padding: 0; }
+.kh-espace { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.kh-espace[hidden] { display: none; }
+
+.kh-pieces { display: flex; flex-direction: column; gap: 18px; }
+.kh-titre-piece { margin: 0 0 8px; color: var(--kh-doux); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.kh-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+
+.kh-tuile { display: flex; flex-direction: column; gap: 10px; min-height: 104px; padding: 12px; border-radius: 18px; background: var(--kh-carte); transition: background .2s, box-shadow .2s; }
+.kh-bascule, .kh-entete { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; }
+.kh-bascule .kh-icone, .kh-entete .kh-icone { grid-row: span 2; }
+.kh-icone { display: inline-flex; align-items: center; justify-content: center; }
+.kh-tuile .kh-icone { width: 38px; height: 38px; border-radius: 12px; background: var(--kh-carte-2); color: var(--kh-doux); transition: background .2s, color .2s; }
+.kh-nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-etat { color: var(--kh-doux); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.kh-lampe.kh-actif { background: linear-gradient(160deg, #3a3020, var(--kh-carte) 70%); box-shadow: inset 0 0 0 1px #5a4520; }
+.kh-lampe.kh-actif .kh-icone { background: var(--kh-chaud); color: #2a1d05; }
+.kh-prise.kh-actif .kh-icone, .kh-volet.kh-actif .kh-icone { background: var(--kh-accent); color: #fff; }
+.kh-serrure .kh-icone { background: #1f3a2c; color: #7be0a6; }
+.kh-serrure.kh-actif .kh-icone { background: #4a2a22; color: var(--kh-alerte); }
+.kh-chauffage.kh-actif .kh-icone { background: #4a2e1c; color: var(--kh-chaud); }
+.kh-alarme.kh-actif .kh-icone { background: #1f3a2c; color: #7be0a6; }
+.kh-media.kh-actif .kh-icone, .kh-aspirateur.kh-actif .kh-icone { background: var(--kh-accent); color: #fff; }
+.kh-capteur, .kh-mesure { min-height: 0; }
+.kh-capteur.kh-actif .kh-icone { background: var(--kh-chaud); color: #2a1d05; }
+.kh-capteur.kh-danger { background: linear-gradient(160deg, #46201c, var(--kh-carte) 75%); box-shadow: inset 0 0 0 1px #7a2e26; }
+.kh-capteur.kh-danger .kh-icone { background: var(--kh-alerte); color: #2a0905; }
+.kh-capteur.kh-danger .kh-etat { color: var(--kh-alerte); font-weight: 600; }
+.kh-indispo { opacity: .45; }
+
+.kh-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: var(--kh-carte-2); }
+.kh-choix-bouton { padding: 6px 2px; border: 0; border-radius: 9px; background: transparent; color: var(--kh-doux); font-size: 12.5px !important; }
+.kh-choix-bouton[aria-pressed="true"] { background: var(--kh-texte); color: var(--kh-fond); font-weight: 600; }
+
+.kh-alertes { display: flex; flex-direction: column; gap: 6px; }
+.kh-alertes:empty { display: none; }
+.kh-bandeau { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 12px; border-radius: 14px; background: #4a1f1a; box-shadow: inset 0 0 0 1px #8a3329; color: #ffd9d3; animation: kh-pulse 1.6s ease-in-out infinite; }
+.kh-bandeau .kh-icone { color: var(--kh-alerte); }
+.kh-bandeau-texte { flex: 1; min-width: 0; font-size: 13.5px; }
+.kh-compris { flex: none; padding: 6px 12px; border: 0; border-radius: 10px; background: #ffd9d3; color: #4a1f1a !important; font-size: 13px !important; font-weight: 600; }
+@keyframes kh-pulse { 50% { box-shadow: inset 0 0 0 1px #8a3329, 0 0 18px rgba(255,122,107,.35); } }
+
+.kh-activite { margin-top: 18px; }
+.kh-journal { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.kh-ligne { display: grid; grid-template-columns: 3.6em 22px 1fr; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--kh-carte-2); color: var(--kh-texte); font-size: 13.5px; }
+.kh-ligne.kh-vide { display: block; color: var(--kh-doux); border: 0; }
+.kh-ligne svg { width: 17px; height: 17px; color: var(--kh-doux); }
+.kh-ligne.kh-alerte svg { color: var(--kh-alerte); }
+.kh-ligne.kh-ambiance svg { color: var(--kh-accent); }
+.kh-quand { color: var(--kh-doux); font-variant-numeric: tabular-nums; }
+
+.kh-temp { margin: 0; font-size: 28px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kh-reglage { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.kh-consigne { color: var(--kh-doux); font-size: 12.5px; text-align: center; }
+.kh-rond { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--kh-carte-2); }
+.kh-rond:hover:not(:disabled) { background: var(--kh-trait); }
+
+.kh-curseur { --v: 50%; width: 100%; height: 26px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.kh-curseur:disabled { cursor: default; }
+.kh-curseur::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--kh-piste, var(--kh-accent)) var(--v), var(--kh-carte-2) var(--v)); }
+.kh-curseur::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--kh-piste, var(--kh-accent)) var(--v), var(--kh-carte-2) var(--v)); }
+.kh-curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.kh-curseur::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.kh-lampe .kh-curseur { --kh-piste: var(--kh-chaud); }
+/* Lampe éteinte : le curseur garde la dernière intensité, mais en gris, pour ne pas paraître allumée. */
+.kh-lampe:not(.kh-actif) .kh-curseur { --kh-piste: var(--kh-doux); }
+
+/* Espace Énergie */
+.kh-totaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.kh-total { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 16px 18px; border-radius: 18px; background: var(--kh-carte); }
+.kh-total .kh-icone { grid-row: span 2; width: 46px; height: 46px; border-radius: 14px; background: var(--kh-carte-2); color: var(--kh-accent); }
+.kh-total-puissance .kh-icone { color: var(--kh-chaud); }
+.kh-total-titre { color: var(--kh-doux); font-size: 13px; }
+.kh-total-valeur { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kh-grille-large { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.kh-courbe-carte { min-height: 0; gap: 8px; }
+.kh-mesure-tete { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; align-items: center; }
+.kh-mesure-tete .kh-icone, .kh-mesure-valeur { grid-row: span 2; }
+.kh-mesure-piece { grid-column: 2; color: var(--kh-doux); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.kh-mesure-tete .kh-nom { grid-column: 2; }
+.kh-mesure-valeur { grid-column: 3; grid-row: 1 / span 2; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kh-courbe { height: 56px; color: var(--kh-accent); }
+.kh .kh-courbe svg { display: block; width: 100%; height: 100%; }
+.kh-courbe .kh-aire { fill: currentColor; fill-opacity: .14; stroke: none; }
+.kh-courbe .kh-trace { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.kh-courbe-temperature { color: var(--kh-chaud); }
+.kh-courbe-humidite { color: var(--kh-froid); }
+/* Températures teintées par la zone de confort (CONFORT de modele.js) ;
+   les courbes de température reprennent ces couleurs en dégradé, seuil par seuil. */
+.kh { --kh-zone-froid: #4f8fe6; --kh-zone-frais: #6cc4f5; --kh-zone-confort: #3fcf8e; --kh-zone-chaud: #ff9a4d; --kh-zone-brulant: #ff6b5b; }
+.kh [data-zone="froid"] { color: var(--kh-zone-froid); }
+.kh [data-zone="frais"] { color: var(--kh-zone-frais); }
+.kh [data-zone="confort"] { color: var(--kh-zone-confort); }
+.kh [data-zone="chaud"] { color: var(--kh-zone-chaud); }
+.kh [data-zone="brulant"] { color: var(--kh-zone-brulant); }
+.kh-bornes { margin: 0; color: var(--kh-doux); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* Espace Accueil : la maison en cartes. Une colonne au téléphone, deux puis trois sur tablette, quatre
+   sur grand écran. Colonnes réglées sur la largeur de l'espace (requêtes de conteneur), pas de la
+   fenêtre : la démo de kutimo.fr loge la tablette dans un cadre étroit. Sans elles (vieux Safari),
+   la largeur de la fenêtre fait foi. */
+.kh-accueil { container-type: inline-size; }
+.kh-a-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@container (min-width: 700px) { .kh-a-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 960px) { .kh-a-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 1400px) { .kh-a-grille { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@supports not (container-type: inline-size) {
+  @media (min-width: 740px) { .kh-a-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .kh-a-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1440px) { .kh-a-grille { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+}
+.kh-a-carte { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 14px; border-radius: 18px; background: var(--kh-carte); }
+.kh-a-titre { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--kh-doux); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.kh-a-titre svg { width: 17px; height: 17px; color: var(--kh-accent); }
+.kh-a-corps { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.kh-a-doux { color: var(--kh-doux); font-size: 13px; }
+.kh-a-grand { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kh-a-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; font-variant-numeric: tabular-nums; }
+.kh-a-gauche { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-a-gauche svg { flex: none; width: 17px; height: 17px; }
+.kh-a-humidite { margin-right: 10px; }
+.kh-a-dehors { padding-bottom: 8px; border-bottom: 1px solid var(--kh-carte-2); }
+.kh-a-ciel { display: flex; align-items: center; gap: 14px; }
+.kh-a-ciel-icone { font-size: 46px; line-height: 1; }
+.kh-a-previsions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.kh-a-prevision { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; border-radius: 12px; background: var(--kh-carte-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.kh-a-prevision .kh-a-doux { font-size: 12px; text-transform: capitalize; }
+.kh-a-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.kh-a-chiffres > div { display: flex; flex-direction: column; gap: 2px; }
+.kh-a-puces, .kh-a-ambiances { display: flex; flex-wrap: wrap; gap: 6px; }
+.kh-a-bouton { padding: 7px 13px; border: 1px solid var(--kh-trait); border-radius: 999px; background: var(--kh-carte-2); font-size: 13px !important; white-space: nowrap; }
+.kh-a-bouton:hover:not(:disabled) { border-color: var(--kh-accent); }
+.kh-a-bouton:disabled { opacity: .45; }
+.kh-a-allumee { border-color: #5a4520; color: var(--kh-chaud) !important; }
+.kh-a-lien { align-self: flex-start; }
+.kh-a-ambiances .kh-ambiance { flex: 1 1 auto; justify-content: center; }
+.kh-a-signaux { display: flex; flex-direction: column; gap: 8px; }
+.kh-a-calme { margin: 0; color: var(--kh-zone-confort); font-size: 14px; }
+.kh-a-vif { color: var(--kh-chaud); }
+.kh-a-danger { color: var(--kh-alerte); font-weight: 600; }
+/* Tuiles reprises dans une carte (musique, alarme, serrures) : un cran plus claires que la carte. */
+.kh-a-carte .kh-tuile { min-height: 0; background: var(--kh-carte-2); }
+
+/* Caméras : vignette dans sa pièce, grille de l'espace Caméras, direct en grand par-dessus la
+   tablette. Les [hidden] sont redits : un display posé ici l'emporterait sur l'attribut. */
+.kh-cadre { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #0b0b12; }
+.kh-voir { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; }
+.kh-voir img, .kh-direct-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kh-voir img[hidden], .kh-direct-image[hidden] { display: none; }
+.kh-voir:active img { opacity: .85; }
+.kh-panne { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; color: var(--kh-doux); font-size: 13.5px; text-align: center; }
+.kh-panne[hidden] { display: none; }
+.kh-reessayer { padding: 7px 14px; border: 1px solid var(--kh-trait); border-radius: 10px; background: var(--kh-carte-2); }
+/* auto-fit : une ou deux caméras prennent la largeur, sans dépasser la hauteur d'une tablette. */
+.kh-grille-cameras { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.kh-camera-carte { min-height: 0; max-width: 720px; }
+/* Caméra d'une pièce sur deux colonnes : sur une seule, sa hauteur étirait la tuile voisine
+   (température à moitié vide sur téléphone). Garde : en dessous, la grille n'a qu'une colonne. */
+@media (min-width: 360px) { .kh-camera { grid-column: span 2; } }
+.kh-legende { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; padding: 0 2px; }
+.kh-legende .kh-mesure-piece, .kh-legende .kh-nom { grid-column: 1; }
+.kh-legende .kh-etat { grid-column: 2; grid-row: 1 / span 2; }
+.kh-direct { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #08080e; }
+.kh-direct[hidden] { display: none; }
+.kh-direct-tete { display: flex; align-items: center; gap: 12px; }
+.kh-direct-nom { flex: 1; min-width: 0; overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.kh-pastille { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #4a1f1a; color: #ffd9d3; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.kh-pastille::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--kh-alerte); }
+.kh-fermer { padding: 9px 18px; border: 0; border-radius: 12px; background: var(--kh-texte); color: var(--kh-fond) !important; font-weight: 600; }
+.kh-direct-cadre { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: #000; }
+.kh-direct-image { object-fit: contain; }
+
+/* Mode nuit : un voile noir sur toute la tablette, et l'heure seule, grande mais terne, pour
+   ne pas éclairer la pièce. Taille relative au voile (cqw), pas à la fenêtre : la démo de kutimo.fr
+   loge la tablette dans un cadre étroit. 96px pour un navigateur sans requêtes de conteneur. */
+.kh { position: relative; }
+.kh-nuit { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: 0; background: #000; container-type: size; animation: kh-fondu 1.2s ease-out; }
+.kh-nuit[hidden] { display: none; }
+.kh-nuit:focus-visible { outline-offset: -4px; }
+.kh-nuit-heure { color: #45455a; font-size: 96px; font-size: min(26cqw, 42cqh); font-weight: 200; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+@keyframes kh-fondu { from { opacity: 0; } }
+
+.kh-message { min-height: 1.35em; margin: 0; color: var(--kh-doux); font-size: 13px; }
+.kh-hors-ligne .kh-message { color: var(--kh-alerte); }
+.kh-hors-ligne .kh-defile { opacity: .5; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kh * { transition: none !important; animation: none !important; }
+}

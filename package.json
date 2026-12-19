@@ -1,0 +1,26 @@
+{
+  "name": "domo-hub",
+  "version": "1.1.1",
+  "private": true,
+  "description": "Domo Hub, par Kutimo : la maison pilotée depuis une tablette, en local, avec Home Assistant, sans abonnement ni cloud.",
+  "keywords": ["domotique", "home-assistant", "tablette", "local"],
+  "author": "Kutimo (https://kutimo.fr)",
+  "homepage": "https://kutimo.fr/hub",
+  "repository": { "type": "git", "url": "git+https://github.com/kosmakapro/domo-hub.git" },
+  "license": "MIT",
+  "type": "module",
+  "main": "serveur/index.js",
+  "engines": { "node": ">=20" },
+  "files": [
+    "interface/",
+    "serveur/",
+    "maison.exemple.json",
+    "domo-hub.service",
+    "CHANGELOG.md",
+    "LICENCE"
+  ],
+  "scripts": {
+    "start": "node serveur/index.js",
+    "test": "node --test test/"
+  }
+}
