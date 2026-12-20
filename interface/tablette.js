@@ -4,6 +4,7 @@
 // connexion.js pour le hub, creerSimulation() de modele.js pour la démo.
 import { libelle, chauffe, CHAMPS, UNITES, dansPlage, minuteReelle, zoneTemperature, CONFORT } from './modele.js';
 import { TEXTES } from './textes.js';
+import { habiller, acces, fermerFenetre, glisser, rouler, sortir, deplier, travailler, MS } from './confort.js';
 
 // Tracés d'icônes au trait (24 × 24), dessinés en CSS par currentColor.
 const ICONES = {
@@ -28,6 +29,7 @@ const ICONES = {
   puissance: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',
   energie: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-3"/><path d="M13 17V9"/><path d="M18 17V5"/>',
   meteo: '<path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.95 12.65a4 4 0 0 0-5.93-4.13"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>',
+  acces: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.4" r=".9"/><path d="M7.5 10.2c3 .9 6 .9 9 0"/><path d="M12 10.9v3l-2 4"/><path d="m12 13.9 2 4"/>',
   camera: '<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
 };
 // Une mesure prend l'icône de son genre : thermomètre du chauffage, goutte de la fuite.
@@ -69,6 +71,9 @@ function courbe(points, zones = null) {
   return `<svg viewBox="0 0 ${L} ${H}" preserveAspectRatio="none" aria-hidden="true">${degrade}<path class="kh-aire"${aire} d="M0,${H} L${xy} L${L},${H} Z"/><path class="kh-trace"${trace} d="M${xy}"/></svg>`;
 }
 
+// En attendant l'historique : la même courbe, en gris, pour que la carte ne saute pas à son arrivée.
+const SQUELETTE = courbe([[0, 2], [1, 3], [2, 2.4], [3, 4], [4, 3.2]]);
+
 // Les textes venus de la configuration passent par textContent, jamais par innerHTML.
 function el(tag, attrs = {}, enfants = []) {
   const n = document.createElement(tag);
@@ -94,17 +99,21 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
   const { maison } = source;
   const nomDe = (id) => libelle((maison.appareils.find((a) => a.id === id) || {}).nom, langue) || id;
   let etat = source.lire();
-  // Couleur d'une température selon la zone de confort (bleu froid → vert → rouge), portée par data-zone.
+  // Couleur d'une température selon la zone de confort (bleu froid → vert → rouge), portée par data-zone ;
+  // une marque (flocon, vapeur) et une infobulle la disent aussi à qui ne voit pas la couleur.
   const confort = maison.confort || CONFORT;
   const zonesConfort = { seuils: [confort.min - 2, confort.min, confort.max, confort.max + 3], zoneDe: (v) => zoneTemperature(v, confort) };
-  const teinter = (n, t) => { const z = zoneTemperature(t, confort); if (z) n.dataset.zone = z; else delete n.dataset.zone; };
+  const teinter = (n, t) => { const z = zoneTemperature(t, confort); if (z) { n.dataset.zone = z; n.title = T[`zone_${z}`]; } else { delete n.dataset.zone; n.removeAttribute('title'); } };
   const majs = [];
 
   let minuterieMessage = null;
   const message = (texte, duree = 4000) => {
-    zoneMessage.textContent = texte;
     clearTimeout(minuterieMessage);
-    if (duree) minuterieMessage = setTimeout(() => { zoneMessage.textContent = ''; }, duree);
+    zoneMessage.replaceChildren(...(texte ? [el('span', { text: texte })] : []));
+    if (texte && duree) minuterieMessage = setTimeout(() => {
+      zoneMessage.firstChild.classList.add('kh-part');
+      minuterieMessage = setTimeout(() => zoneMessage.replaceChildren(), MS.vite);
+    }, duree);
   };
 
   async function envoyer(action) {
@@ -166,7 +175,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
       carte.append(el('div', { class: 'kh-entete' }, entete), el('div', { class: 'kh-choix', role: 'group', 'aria-label': nom }, modes));
       maj = (e) => {
         const ok = !e.indisponible;
-        CHAMPS.alarme.mode.forEach((mode, i) => { modes[i].disabled = !ok; modes[i].setAttribute('aria-pressed', String(ok && e.mode === mode)); });
+        CHAMPS.alarme.mode.forEach((mode, i) => { modes[i].disabled = !ok; modes[i].setAttribute('aria-pressed', String(ok && e.mode === mode)); if (ok && e.mode === mode) glisser(modes[i]); });
         zoneEtat.textContent = !ok ? T.indisponible : e.mode === 'arret' ? T.alarmeCoupee : e.mode ? T.alarmeArmee : '…';
         carte.classList.toggle('kh-actif', ok && !!e.mode && e.mode !== 'arret');
       };
@@ -195,9 +204,9 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
       carte.append(el('div', { class: 'kh-entete' }, entete), temp, el('div', { class: 'kh-reglage' }, [moins, consigne, plus]));
       maj = (e) => {
         const ok = !e.indisponible;
-        temp.textContent = ok && e.temperature != null ? `${chiffre.format(e.temperature)} °C` : '—';
+        rouler(temp, ok ? degres(e.temperature) : '—');
         teinter(temp, ok ? e.temperature : null);
-        consigne.textContent = ok ? dire('consigne', chiffre.format(e.consigne)) : '';
+        rouler(consigne, ok ? dire('consigne', chiffre.format(e.consigne)) : '');
         zoneEtat.textContent = ok ? (chauffe(e) ? T.chauffe : T.aTemperature) : T.indisponible;
         carte.classList.toggle('kh-actif', chauffe(e));
         moins.disabled = !ok;
@@ -237,7 +246,6 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
         } else if (a.type === 'volet') {
           actif = ok && e.position > 0;
           if (ok) texte = e.position === 0 ? T.ferme : e.position >= 100 ? T.ouvert : dire('ouvertA', e.position);
-          bascule.setAttribute('aria-label', `${actif ? T.fermer : T.ouvrir} (${nom})`);
           reglage.fixer(e.position, ok);
         } else if (a.type === 'prise') {
           actif = ok && e.allume;
@@ -258,6 +266,8 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
         }
         if (a.type !== 'volet') bascule.setAttribute('aria-pressed', String(a.type === 'serrure' ? !!e.verrouille : actif));
         zoneEtat.textContent = texte;
+        // Le nom lu reprend le texte affiché, puis dit ce que le geste fera (commande vocale, lecteur d'écran).
+        if (a.type === 'volet') bascule.setAttribute('aria-label', `${bascule.textContent.trim()} · ${actif ? T.fermer : T.ouvrir}`);
         carte.classList.toggle('kh-actif', actif);
       };
     }
@@ -283,12 +293,13 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
       el('span', { text: T.injoignable }),
       el('button', { type: 'button', class: 'kh-reessayer', text: T.reessayer, onclick: () => v.charger() }),
     ]);
-    img.addEventListener('load', () => { img.hidden = false; panne.hidden = true; quand.textContent = dire('imageDe', heureMaison()); });
-    img.addEventListener('error', () => { img.hidden = true; panne.hidden = false; quand.textContent = ''; });
+    const recue = () => v.cadre.classList.remove('kh-attente');
+    img.addEventListener('load', () => { recue(); img.hidden = false; panne.hidden = true; quand.textContent = dire('imageDe', heureMaison()); });
+    img.addEventListener('error', () => { recue(); img.hidden = true; panne.hidden = false; quand.textContent = ''; });
     const v = {
       lent,
       quand,
-      cadre: el('div', { class: 'kh-cadre' }, [
+      cadre: el('div', { class: 'kh-cadre kh-attente' }, [
         el('button', { type: 'button', class: 'kh-voir', 'aria-label': dire('voirDirect', nom), onclick: (ev) => ouvrirDirect(a, ev.currentTarget) }, img),
         panne,
       ]),
@@ -301,7 +312,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
   // Direct en grand, par-dessus la tablette (MJPEG dans un <img>). Une seule caméra à la fois.
   const imgDirect = el('img', { class: 'kh-direct-image' });
   const titreDirect = el('strong', { class: 'kh-direct-nom' });
-  const boutonFermer = el('button', { type: 'button', class: 'kh-fermer', text: T.fermer, onclick: () => fermerDirect() });
+  const boutonFermer = el('button', { type: 'button', class: 'kh-fermer kh-principal', text: T.fermer, onclick: () => fermerDirect() });
   const panneDirect = el('div', { class: 'kh-panne', hidden: true }, [
     el('span', { text: T.injoignable }),
     el('button', { type: 'button', class: 'kh-reessayer', text: T.reessayer, onclick: () => voirDirect() }),
@@ -312,13 +323,19 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
   ]) : null;
   let cameraDirect = null;
   let retourFocus = null;
+  let repli = null; // animation de fermeture en cours
+  const cadreDirect = imgDirect.parentNode;
+  const attendre = (oui) => { if (cadreDirect) cadreDirect.classList.toggle('kh-tourne', oui); };
+  imgDirect.addEventListener('load', () => attendre(false));
   function voirDirect() {
+    attendre(true);
     imgDirect.hidden = false;
     panneDirect.hidden = true;
     imgDirect.src = source.urlDirect(cameraDirect.id, langue);
   }
   imgDirect.addEventListener('error', () => {
     if (!cameraDirect) return;
+    attendre(false);
     imgDirect.removeAttribute('src');
     imgDirect.hidden = true;
     panneDirect.hidden = false;
@@ -331,7 +348,11 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     titreDirect.textContent = nom;
     zoneDirect.setAttribute('aria-label', dire('directCamera', nom));
     imgDirect.alt = dire('directCamera', nom);
+    if (repli) { repli.cancel(); repli = null; }
+    zoneDirect.classList.remove('kh-ferme');
     zoneDirect.hidden = false;
+    // La vignette touchée devient l'écran ; la fermeture fait le chemin inverse.
+    deplier(zoneDirect, depuis);
     voirDirect();
     boutonFermer.focus({ preventScroll: true });
     document.addEventListener('keydown', echap);
@@ -341,9 +362,16 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
   function fermerDirect() {
     if (!cameraDirect) return;
     cameraDirect = null;
-    imgDirect.removeAttribute('src');
-    zoneDirect.hidden = true;
     document.removeEventListener('keydown', echap);
+    const fini = () => {
+      if (cameraDirect) return; // rouvert pendant l'animation
+      imgDirect.removeAttribute('src');
+      zoneDirect.hidden = true;
+      if (repli) { repli.cancel(); repli = null; }
+    };
+    zoneDirect.classList.add('kh-ferme');
+    repli = deplier(zoneDirect, retourFocus, true);
+    if (repli) setTimeout(fini, MS.lent); else fini();
     if (retourFocus && retourFocus.isConnected) retourFocus.focus({ preventScroll: true });
   }
 
@@ -377,7 +405,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     return el('button', {
       type: 'button',
       class: 'kh-ambiance',
-      onclick: async () => { if (await envoyer({ ambiance: amb.id })) message(dire('ambianceFaite', nom), 2500); },
+      onclick: async (ev) => { if (await travailler(ev.currentTarget, () => envoyer({ ambiance: amb.id }))) message(dire('ambianceFaite', nom), 2500); },
     }, [el('span', { class: 'kh-icone', html: icone('ambiance') }), el('span', { text: nom })]);
   };
   const ambiances = el('div', { class: 'kh-ambiances' }, (maison.ambiances || []).map(boutonAmbiance));
@@ -423,6 +451,23 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
       el('span', { text: texte }),
     ]);
   }
+  // Garde les lignes déjà là : seules les nouvelles apparaissent, seules les disparues sortent.
+  function accorder(zone, liste, faire, partir) {
+    const avant = new Map([...zone.children].filter((n) => n.dataset.vie).map((n) => [n.dataset.vie, n]));
+    const voulues = liste.map((x) => {
+      const id = String(x.id);
+      const n = avant.get(id) || faire(x);
+      avant.delete(id);
+      n.dataset.vie = id;
+      return n;
+    });
+    avant.forEach((n) => { delete n.dataset.vie; partir(n); });
+    let repere = zone.firstElementChild;
+    for (const n of voulues) {
+      while (repere && !repere.dataset.vie) repere = repere.nextElementSibling; // celle-là sort
+      if (n === repere) repere = repere.nextElementSibling; else zone.insertBefore(n, repere);
+    }
+  }
   // Rendus seulement quand leur contenu change : un bouton refait à chaque seconde se déroberait sous le doigt.
   let signatureVie = '';
   function majVie() {
@@ -431,12 +476,13 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     const signature = `${alertes.map((x) => x.id)}|${journal.map((x) => x.id)}`;
     if (signature === signatureVie) return;
     signatureVie = signature;
-    zoneAlertes.replaceChildren(...alertes.map((x) => el('div', { class: 'kh-bandeau' }, [
+    accorder(zoneAlertes, alertes, (x) => el('div', { class: 'kh-bandeau' }, [
       el('span', { class: 'kh-icone', html: icone('alerte') }),
       el('span', { class: 'kh-bandeau-texte' }, [el('strong', { text: libelle(x.nom, langue) }), el('span', { text: ` · ${heureDe(x.minute)}` })]),
-      el('button', { type: 'button', class: 'kh-compris', text: T.compris, onclick: () => envoyer({ acquitter: x.id }) }),
-    ])));
-    listeJournal.replaceChildren(...(journal.length ? journal.slice(0, 8).map(ligneJournal) : [el('li', { class: 'kh-ligne kh-vide', text: T.rienEncore })]));
+      el('button', { type: 'button', class: 'kh-compris kh-principal', text: T.compris, onclick: () => envoyer({ acquitter: x.id }) }),
+    ]), sortir);
+    accorder(listeJournal, journal.length ? journal.slice(0, 8) : [{ id: 'vide' }],
+      (j) => (j.id === 'vide' ? el('li', { class: 'kh-ligne kh-vide', text: T.rienEncore }) : ligneJournal(j)), (n) => n.remove());
   }
 
   // --- Mesures. Un total additionne les compteurs d'un genre (le général, ou des sous-compteurs sans
@@ -463,7 +509,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     const chargeurs = [];
     const totaux = ['puissance', 'energie'].filter((g) => total(g) !== undefined).map((genre) => {
       const valeur = el('strong', { class: 'kh-total-valeur' });
-      miennes.push(() => { const v = total(genre); valeur.textContent = v === null ? T.indisponible : enUnite(genre, v); });
+      miennes.push(() => { const v = total(genre); rouler(valeur, v === null ? T.indisponible : enUnite(genre, v)); });
       return el('div', { class: `kh-total kh-total-${genre}` }, [
         el('span', { class: 'kh-icone', html: icone(genre) }), el('span', { class: 'kh-total-titre', text: T[`total_${genre}`] }), valeur,
       ]);
@@ -475,14 +521,16 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
       const trace = el('div', { class: `kh-courbe kh-courbe-${a.genre}`, role: 'img' });
       const bornes = el('p', { class: 'kh-bornes' });
       const montrer = (texte, svg = '') => {
+        trace.classList.toggle('kh-revele', trace.classList.contains('kh-attente'));
+        trace.classList.toggle('kh-attente', svg === SQUELETTE);
         trace.innerHTML = svg;
         trace.setAttribute('aria-label', `${piece} · ${nom}, ${texte}`);
         bornes.textContent = texte;
       };
-      montrer(T.chargement);
+      montrer(T.chargement, SQUELETTE);
       miennes.push(() => {
         const e = etat[a.id] || {};
-        valeur.textContent = e.indisponible ? T.indisponible : enUnite(a.genre, e.valeur);
+        rouler(valeur, e.indisponible ? T.indisponible : enUnite(a.genre, e.valeur));
         // La courbe prend la couleur de la valeur actuelle, comme le chiffre au-dessus d'elle.
         if (a.genre === 'temperature') for (const n of [valeur, trace]) teinter(n, e.indisponible ? null : e.valeur);
       });
@@ -553,6 +601,14 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     let avant = null;
     return () => { const s = signature(); if (s !== avant) { avant = s; corps.replaceChildren(...faire()); } };
   };
+  // Grand chiffre d'une carte refaite : il défile depuis celui de la carte d'avant.
+  const grands = {};
+  const grand = (cle, texte) => {
+    const n = el('strong', { class: 'kh-a-grand' });
+    rouler(n, texte, grands[cle]);
+    grands[cle] = texte;
+    return n;
+  };
   const tempsDe = (a) => { const e = etat[a.id] || {}; return e.indisponible ? null : a.type === 'chauffage' ? e.temperature : e.valeur; };
 
   const cartesAccueil = [
@@ -563,7 +619,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
       return [
         el('div', { class: 'kh-a-ciel' }, [
           el('span', { class: 'kh-a-ciel-icone', 'aria-hidden': 'true', text: CIEL[e.condition] || '' }),
-          el('div', {}, [el('strong', { class: 'kh-a-grand', text: degres(e.temperature) }), el('div', { text: ciel(e.condition) }), details ? el('div', { class: 'kh-a-doux', text: details }) : null]),
+          el('div', {}, [grand(a.id, degres(e.temperature)), el('div', { text: ciel(e.condition) }), details ? el('div', { class: 'kh-a-doux', text: details }) : null]),
         ]),
         (e.previsions || []).length ? el('div', { class: 'kh-a-previsions' }, e.previsions.slice(0, 5).map((f) => el('div', { class: 'kh-a-prevision', title: ciel(f.condition) }, [
           el('span', { class: 'kh-a-doux', text: nomJour(f.jour) }),
@@ -592,7 +648,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
         const eteindre = bouton(T.toutEteindre, () => envoyer({ type: 'lampe', allume: false }));
         eteindre.disabled = !allumees.length;
         return [
-          ligneA(el('strong', { class: 'kh-a-grand', text: `${allumees.length}/${lampes.length}` }), eteindre),
+          ligneA(grand('lampes', `${allumees.length}/${lampes.length}`), eteindre),
           allumees.length
             ? el('div', { class: 'kh-a-puces' }, allumees.map((a) => bouton(`${libelle(a.nom, langue)} · ${nomPiece(a.piece)}`, () => envoyer({ appareil: a.id, allume: false }), 'kh-a-puce kh-a-allumee')))
             : el('p', { class: 'kh-a-doux', text: T.lampes0 }),
@@ -619,8 +675,8 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
         const prises = deType('prise').filter((a) => (etat[a.id] || {}).allume && !(etat[a.id] || {}).indisponible);
         return [
           el('div', { class: 'kh-a-chiffres' }, [
-            el('div', {}, [el('strong', { class: 'kh-a-grand', text: enUnite('puissance', puissanceTotale()) }), el('span', { class: 'kh-a-doux', text: T.total_puissance })]),
-            jour !== undefined ? el('div', {}, [el('strong', { class: 'kh-a-grand', text: jour === null ? T.indisponible : enUnite('energie', jour) }), el('span', { class: 'kh-a-doux', text: T.total_energie })]) : null,
+            el('div', {}, [grand('puissance', enUnite('puissance', puissanceTotale())), el('span', { class: 'kh-a-doux', text: T.total_puissance })]),
+            jour !== undefined ? el('div', {}, [grand('energie', jour === null ? T.indisponible : enUnite('energie', jour)), el('span', { class: 'kh-a-doux', text: T.total_energie })]) : null,
           ]),
           ...prises.map((a) => ligneA(libelle(a.nom, langue), el('span', { class: 'kh-a-doux', text: typeof etat[a.id].puissance === 'number' ? enUnite('puissance', etat[a.id].puissance) : T.marche }))),
           mesures.length ? bouton(T.voirEnergie, () => choisirEspace('energie'), 'kh-a-lien') : null,
@@ -665,8 +721,9 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
   }) : [];
   function choisirEspace(id) {
     fermerDirect();
-    for (const { id: eid, b } of boutonsEspace) b.setAttribute('aria-pressed', String(eid === id));
+    for (const { id: eid, b } of boutonsEspace) { b.setAttribute('aria-pressed', String(eid === id)); if (eid === id) glisser(b); }
     defile.hidden = id !== null;
+    if (id === null) glisser(onglets.querySelector('[aria-pressed="true"]') || onglets.firstChild);
     for (const e of espaces) {
       e.zone.hidden = e.id !== id;
       if (e.id === id && !e.monte) e.monte = e.monter(e.zone) || {};
@@ -700,6 +757,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
   }, 10000) : null;
 
   racine.classList.add('kh');
+  const deshabiller = habiller(racine);
   const defile = el('div', { class: 'kh-defile' }, [
     maison.ambiances && maison.ambiances.length ? el('section', { class: 'kh-bloc', 'aria-label': T.ambiances }, [ambiances]) : null,
     onglets,
@@ -712,16 +770,16 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     zoneAlertes,
     defile,
     ...espaces.map((e) => e.zone),
-    zoneMessage,
+    el('footer', { class: 'kh-pied' }, [zoneMessage, acces(racine, T, el('span', { class: 'kh-icone', html: icone('acces') }))]),
     ...(zoneDirect ? [zoneDirect] : []),
     ...(voile ? [voile] : []),
   );
   // Un espace d'extension marqué `accueil` s'ouvre au démarrage à la place de la vue des pièces.
   const depart = espaces.find((e) => e.accueil);
-  if (depart) choisirEspace(depart.id);
+  if (depart) choisirEspace(depart.id); else if (barreEspaces) glisser(barreEspaces.querySelector('[aria-pressed="true"]'));
 
   function choisirPiece(id, parUtilisateur = false) {
-    for (const { id: pid, b } of boutonsOnglet) b.setAttribute('aria-pressed', String(pid === id));
+    for (const { id: pid, b } of boutonsOnglet) { b.setAttribute('aria-pressed', String(pid === id)); if (pid === id) glisser(b); }
     for (const s of sections) s.sec.hidden = s.vide || (id !== null && s.id !== id);
     if (activite) activite.hidden = id !== null;
     if (parUtilisateur && surPiece) surPiece(id);
@@ -766,7 +824,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     heureNuit.textContent = heure.textContent;
     voile.hidden = reveil !== null || (vie && vie.alertes.length > 0) || !dansPlage(vie ? vie.minute : minuteReelle(), plageNuit);
     // Endormie, plus de direct : personne ne le regarde.
-    if (!voile.hidden) fermerDirect();
+    if (!voile.hidden) { fermerDirect(); racine.querySelectorAll('dialog[open]').forEach(fermerFenetre); }
     // Endormie, rien sous le voile ne doit rester atteignable au clavier ni par un lecteur d'écran.
     for (const enfant of racine.children) if (enfant !== voile) enfant.inert = !voile.hidden;
   }
@@ -787,6 +845,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     choisirPiece: (id) => { choisirEspace(null); choisirPiece(id); },
     detruire() {
       desabonner();
+      deshabiller();
       for (const e of espaces) if (e.monte && e.monte.detruire) e.monte.detruire();
       fermerDirect();
       clearInterval(minuterieCameras);

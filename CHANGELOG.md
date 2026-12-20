@@ -4,6 +4,16 @@ Domo Hub suit le [versionnage sémantique](https://semver.org/lang/fr/) : une ve
 demander de modifier `maison.json`, une version mineure ajoute sans rien casser, un correctif
 ne change que le comportement fautif.
 
+## 1.2.0 — 20/12/2026
+
+- Accessibilité : un bouton en bas de la tablette règle les couleurs (rouge-vert, bleu-jaune, niveaux de gris),
+  la taille du texte, le contraste, les animations et une police plus lisible. Les réglages de l'appareil servent
+  de départ. Le froid et le chaud se lisent aussi à une marque, plus seulement à la couleur.
+- Animations : onglets qui glissent, chiffres qui roulent, caméra qui s'agrandit depuis sa vignette, ambiance
+  qui se change en barre puis en coche, alerte acquittée qui sort. Rien ne bouge en « animations réduites ».
+- Sur un écran bas (téléphone couché) ou en grand texte, toute la page défile au lieu de rogner les tuiles.
+- Pour les extensions : ces gestes s'importent depuis `../confort.js`.
+
 ## 1.1.1 — 19/12/2026
 
 - Sécurité : une commande doit arriver en `application/json`. Un site web ouvert dans un navigateur de la

@@ -8,9 +8,32 @@
   --kh-texte: #ececf6;
   --kh-doux: #9a9ab4;
   --kh-accent: #7b7bf0;
+  --kh-sur-accent: #12121c;
   --kh-chaud: #ffb547;
+  --kh-chaud-fond: #3a3020;
+  --kh-chaud-trait: #5a4520;
+  --kh-sur-chaud: #2a1d05;
   --kh-froid: #5fb8ff;
+  --kh-ok: #7be0a6;
+  --kh-ok-fond: #1f3a2c;
   --kh-alerte: #ff7a6b;
+  --kh-alerte-fond: #4a1f1a;
+  --kh-alerte-trait: #8a3329;
+  --kh-alerte-texte: #ffd9d3;
+  --kh-sur-alerte: #2a0905;
+  --kh-noir: #08080e;
+  /* Animations : une courbe, trois durées. --pas, --presse et --petit sont les amplitudes, mises à
+     zéro par « animations réduites » (fin de feuille) : il ne reste que les fondus. */
+  --ease: cubic-bezier(.2,.85,.25,1);
+  --vite: .15s;
+  --moyen: .22s;
+  --lent: .28s;
+  --pas: 8px;
+  --presse: .97;
+  --petit: .96;
+  /* Taille du texte : toute la tablette grandit d'un bloc, comme le zoom d'un navigateur. */
+  --zoom: 1;
+  zoom: var(--zoom);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -25,7 +48,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 .kh *, .kh *::before, .kh *::after { box-sizing: border-box; }
-.kh button { font: inherit; color: inherit; cursor: pointer; }
+.kh button { font: inherit; color: inherit; cursor: pointer; transition: background-color var(--vite) var(--ease), border-color var(--vite) var(--ease), color var(--vite) var(--ease), opacity var(--vite) var(--ease), transform var(--vite) var(--ease); }
+.kh button:active:not(:disabled) { transform: scale(var(--presse)); }
 .kh button:disabled { cursor: default; }
 .kh :focus-visible { outline: 2px solid var(--kh-accent); outline-offset: 2px; }
 .kh svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -42,14 +66,20 @@
 .kh-defile { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px 6px; }
 .kh-bloc { margin-bottom: 14px; }
 .kh-ambiances { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-.kh-ambiance { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--kh-trait); border-radius: 14px; background: var(--kh-carte); transition: background .15s, transform .1s; }
+.kh-ambiance { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--kh-trait); border-radius: 14px; background: var(--kh-carte); }
 .kh-ambiance:hover { background: var(--kh-carte-2); }
-.kh-ambiance:active { transform: scale(.97); }
 .kh-ambiance svg { color: var(--kh-accent); width: 17px; height: 17px; }
 
 .kh-onglets { position: sticky; top: 0; z-index: 1; display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding: 4px 0 8px; background: var(--kh-fond); scrollbar-width: none; }
 .kh-onglet { flex: none; padding: 7px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--kh-doux); font-size: 14px; }
-.kh-onglet[aria-pressed="true"] { background: var(--kh-texte); color: var(--kh-fond); font-weight: 600; }
+.kh-onglet:hover { color: var(--kh-texte); }
+.kh-onglet[aria-pressed="true"] { color: var(--kh-fond); font-weight: 600; }
+/* Onglet glissant : le fond de l'onglet actif est son ::before, qui part de la place du précédent
+   (--gx, --gy, --gl, --gh, mesurés par confort.js). */
+.kh-onglet, .kh-choix-bouton { position: relative; z-index: 0; }
+.kh-onglet[aria-pressed="true"]::before, .kh-choix-bouton[aria-pressed="true"]::before, .kh-choix-bouton.kh-choisi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: -1; border-radius: inherit; background: var(--kh-texte); }
+.kh .kh-glisse::before { transform-origin: 0 0; animation: kh-glisse var(--lent) var(--ease); }
+@keyframes kh-glisse { from { transform: translate(var(--gx), var(--gy)) scale(var(--gl), var(--gh)); } }
 
 .kh-espaces { position: static; margin: -4px 0 0; padding: 0; }
 .kh-espace { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -59,40 +89,39 @@
 .kh-titre-piece { margin: 0 0 8px; color: var(--kh-doux); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .kh-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 
-.kh-tuile { display: flex; flex-direction: column; gap: 10px; min-height: 104px; padding: 12px; border-radius: 18px; background: var(--kh-carte); transition: background .2s, box-shadow .2s; }
+.kh-tuile { display: flex; flex-direction: column; gap: 10px; min-height: 104px; padding: 12px; border-radius: 18px; background: var(--kh-carte); transition: background-color var(--moyen) var(--ease), box-shadow var(--moyen) var(--ease); }
 .kh-bascule, .kh-entete { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; }
 .kh-bascule .kh-icone, .kh-entete .kh-icone { grid-row: span 2; }
 .kh-icone { display: inline-flex; align-items: center; justify-content: center; }
-.kh-tuile .kh-icone { width: 38px; height: 38px; border-radius: 12px; background: var(--kh-carte-2); color: var(--kh-doux); transition: background .2s, color .2s; }
+.kh-tuile .kh-icone { width: 38px; height: 38px; border-radius: 12px; background: var(--kh-carte-2); color: var(--kh-doux); transition: background-color var(--moyen) var(--ease), color var(--moyen) var(--ease); }
 .kh-nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kh-etat { color: var(--kh-doux); font-size: 13px; font-variant-numeric: tabular-nums; }
 
-.kh-lampe.kh-actif { background: linear-gradient(160deg, #3a3020, var(--kh-carte) 70%); box-shadow: inset 0 0 0 1px #5a4520; }
-.kh-lampe.kh-actif .kh-icone { background: var(--kh-chaud); color: #2a1d05; }
-.kh-prise.kh-actif .kh-icone, .kh-volet.kh-actif .kh-icone { background: var(--kh-accent); color: #fff; }
-.kh-serrure .kh-icone { background: #1f3a2c; color: #7be0a6; }
-.kh-serrure.kh-actif .kh-icone { background: #4a2a22; color: var(--kh-alerte); }
-.kh-chauffage.kh-actif .kh-icone { background: #4a2e1c; color: var(--kh-chaud); }
-.kh-alarme.kh-actif .kh-icone { background: #1f3a2c; color: #7be0a6; }
-.kh-media.kh-actif .kh-icone, .kh-aspirateur.kh-actif .kh-icone { background: var(--kh-accent); color: #fff; }
+.kh-lampe.kh-actif { background: linear-gradient(160deg, var(--kh-chaud-fond), var(--kh-carte) 70%); box-shadow: inset 0 0 0 1px var(--kh-chaud-trait); }
+.kh-lampe.kh-actif .kh-icone { background: var(--kh-chaud); color: var(--kh-sur-chaud); }
+.kh-prise.kh-actif .kh-icone, .kh-volet.kh-actif .kh-icone { background: var(--kh-accent); color: var(--kh-sur-accent); }
+.kh-serrure .kh-icone { background: var(--kh-ok-fond); color: var(--kh-ok); }
+.kh-serrure.kh-actif .kh-icone { background: var(--kh-alerte-fond); color: var(--kh-alerte); }
+.kh-chauffage.kh-actif .kh-icone { background: var(--kh-chaud-fond); color: var(--kh-chaud); }
+.kh-alarme.kh-actif .kh-icone { background: var(--kh-ok-fond); color: var(--kh-ok); }
+.kh-media.kh-actif .kh-icone, .kh-aspirateur.kh-actif .kh-icone { background: var(--kh-accent); color: var(--kh-sur-accent); }
 .kh-capteur, .kh-mesure { min-height: 0; }
-.kh-capteur.kh-actif .kh-icone { background: var(--kh-chaud); color: #2a1d05; }
-.kh-capteur.kh-danger { background: linear-gradient(160deg, #46201c, var(--kh-carte) 75%); box-shadow: inset 0 0 0 1px #7a2e26; }
-.kh-capteur.kh-danger .kh-icone { background: var(--kh-alerte); color: #2a0905; }
+.kh-capteur.kh-actif .kh-icone { background: var(--kh-chaud); color: var(--kh-sur-chaud); }
+.kh-capteur.kh-danger { background: linear-gradient(160deg, var(--kh-alerte-fond), var(--kh-carte) 75%); box-shadow: inset 0 0 0 1px var(--kh-alerte-trait); }
+.kh-capteur.kh-danger .kh-icone { background: var(--kh-alerte); color: var(--kh-sur-alerte); }
 .kh-capteur.kh-danger .kh-etat { color: var(--kh-alerte); font-weight: 600; }
-.kh-indispo { opacity: .45; }
+.kh-indispo { opacity: .6; }
 
 .kh-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: var(--kh-carte-2); }
 .kh-choix-bouton { padding: 6px 2px; border: 0; border-radius: 9px; background: transparent; color: var(--kh-doux); font-size: 12.5px !important; }
-.kh-choix-bouton[aria-pressed="true"] { background: var(--kh-texte); color: var(--kh-fond); font-weight: 600; }
+.kh-choix-bouton[aria-pressed="true"], .kh-choix-bouton.kh-choisi { color: var(--kh-fond); font-weight: 600; }
 
 .kh-alertes { display: flex; flex-direction: column; gap: 6px; }
 .kh-alertes:empty { display: none; }
-.kh-bandeau { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 12px; border-radius: 14px; background: #4a1f1a; box-shadow: inset 0 0 0 1px #8a3329; color: #ffd9d3; animation: kh-pulse 1.6s ease-in-out infinite; }
+.kh-bandeau { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 12px; border-radius: 14px; background: var(--kh-alerte-fond); box-shadow: inset 0 0 0 1px var(--kh-alerte-trait); color: var(--kh-alerte-texte); }
 .kh-bandeau .kh-icone { color: var(--kh-alerte); }
 .kh-bandeau-texte { flex: 1; min-width: 0; font-size: 13.5px; }
-.kh-compris { flex: none; padding: 6px 12px; border: 0; border-radius: 10px; background: #ffd9d3; color: #4a1f1a !important; font-size: 13px !important; font-weight: 600; }
-@keyframes kh-pulse { 50% { box-shadow: inset 0 0 0 1px #8a3329, 0 0 18px rgba(255,122,107,.35); } }
+.kh-compris { flex: none; padding: 6px 12px; border: 0; border-radius: 10px; background: var(--kh-alerte-texte); color: var(--kh-alerte-fond) !important; font-size: 13px !important; font-weight: 600; }
 
 .kh-activite { margin-top: 18px; }
 .kh-journal { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
@@ -111,10 +140,10 @@
 
 .kh-curseur { --v: 50%; width: 100%; height: 26px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .kh-curseur:disabled { cursor: default; }
-.kh-curseur::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--kh-piste, var(--kh-accent)) var(--v), var(--kh-carte-2) var(--v)); }
-.kh-curseur::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--kh-piste, var(--kh-accent)) var(--v), var(--kh-carte-2) var(--v)); }
-.kh-curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
-.kh-curseur::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.kh-curseur::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--kh-piste, var(--kh-accent)) var(--v), var(--kh-rail, var(--kh-carte-2)) var(--v)); }
+.kh-curseur::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--kh-piste, var(--kh-accent)) var(--v), var(--kh-rail, var(--kh-carte-2)) var(--v)); }
+.kh-curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%; background: var(--kh-texte); box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.kh-curseur::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--kh-texte); box-shadow: 0 1px 4px rgba(0,0,0,.5); }
 .kh-lampe .kh-curseur { --kh-piste: var(--kh-chaud); }
 /* Lampe éteinte : le curseur garde la dernière intensité, mais en gris, pour ne pas paraître allumée. */
 .kh-lampe:not(.kh-actif) .kh-curseur { --kh-piste: var(--kh-doux); }
@@ -126,11 +155,11 @@
 .kh-total-puissance .kh-icone { color: var(--kh-chaud); }
 .kh-total-titre { color: var(--kh-doux); font-size: 13px; }
 .kh-total-valeur { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.kh-grille-large { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.kh-grille-large { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 .kh-courbe-carte { min-height: 0; gap: 8px; }
 .kh-mesure-tete { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; align-items: center; }
 .kh-mesure-tete .kh-icone, .kh-mesure-valeur { grid-row: span 2; }
-.kh-mesure-piece { grid-column: 2; color: var(--kh-doux); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.kh-mesure-piece { grid-column: 2; color: var(--kh-doux); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .kh-mesure-tete .kh-nom { grid-column: 2; }
 .kh-mesure-valeur { grid-column: 3; grid-row: 1 / span 2; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kh-courbe { height: 56px; color: var(--kh-accent); }
@@ -142,6 +171,13 @@
 /* Températures teintées par la zone de confort (CONFORT de modele.js) ;
    les courbes de température reprennent ces couleurs en dégradé, seuil par seuil. */
 .kh { --kh-zone-froid: #4f8fe6; --kh-zone-frais: #6cc4f5; --kh-zone-confort: #3fcf8e; --kh-zone-chaud: #ff9a4d; --kh-zone-brulant: #ff6b5b; }
+/* Jamais la couleur seule : un flocon dit le frais, deux le froid, une vapeur le chaud, deux le trop
+   chaud ; rien quand on est bien. U+FE0E : en noir et blanc, pas en emoji. */
+.kh [data-zone]:not(.kh-courbe)::after { margin-left: .35em; font-size: max(.5em, 12px); font-weight: 400; letter-spacing: 0; vertical-align: .12em; }
+.kh [data-zone="froid"]:not(.kh-courbe)::after { content: '❄\FE0E❄\FE0E'; }
+.kh [data-zone="frais"]:not(.kh-courbe)::after { content: '❄\FE0E'; }
+.kh [data-zone="chaud"]:not(.kh-courbe)::after { content: '♨\FE0E'; }
+.kh [data-zone="brulant"]:not(.kh-courbe)::after { content: '♨\FE0E♨\FE0E'; }
 .kh [data-zone="froid"] { color: var(--kh-zone-froid); }
 .kh [data-zone="frais"] { color: var(--kh-zone-frais); }
 .kh [data-zone="confort"] { color: var(--kh-zone-confort); }
@@ -184,8 +220,8 @@
 .kh-a-puces, .kh-a-ambiances { display: flex; flex-wrap: wrap; gap: 6px; }
 .kh-a-bouton { padding: 7px 13px; border: 1px solid var(--kh-trait); border-radius: 999px; background: var(--kh-carte-2); font-size: 13px !important; white-space: nowrap; }
 .kh-a-bouton:hover:not(:disabled) { border-color: var(--kh-accent); }
-.kh-a-bouton:disabled { opacity: .45; }
-.kh-a-allumee { border-color: #5a4520; color: var(--kh-chaud) !important; }
+.kh-a-bouton:disabled { opacity: .5; }
+.kh-a-allumee { border-color: var(--kh-chaud-trait); color: var(--kh-chaud) !important; }
 .kh-a-lien { align-self: flex-start; }
 .kh-a-ambiances .kh-ambiance { flex: 1 1 auto; justify-content: center; }
 .kh-a-signaux { display: flex; flex-direction: column; gap: 8px; }
@@ -197,28 +233,28 @@
 
 /* Caméras : vignette dans sa pièce, grille de l'espace Caméras, direct en grand par-dessus la
    tablette. Les [hidden] sont redits : un display posé ici l'emporterait sur l'attribut. */
-.kh-cadre { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #0b0b12; }
+.kh-cadre { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: var(--kh-noir); }
 .kh-voir { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; }
 .kh-voir img, .kh-direct-image { display: block; width: 100%; height: 100%; object-fit: cover; }
 .kh-voir img[hidden], .kh-direct-image[hidden] { display: none; }
-.kh-voir:active img { opacity: .85; }
 .kh-panne { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; color: var(--kh-doux); font-size: 13.5px; text-align: center; }
 .kh-panne[hidden] { display: none; }
 .kh-reessayer { padding: 7px 14px; border: 1px solid var(--kh-trait); border-radius: 10px; background: var(--kh-carte-2); }
 /* auto-fit : une ou deux caméras prennent la largeur, sans dépasser la hauteur d'une tablette. */
-.kh-grille-cameras { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.kh-grille-cameras { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
 .kh-camera-carte { min-height: 0; max-width: 720px; }
 /* Caméra d'une pièce sur deux colonnes : sur une seule, sa hauteur étirait la tuile voisine
    (température à moitié vide sur téléphone). Garde : en dessous, la grille n'a qu'une colonne. */
 @media (min-width: 360px) { .kh-camera { grid-column: span 2; } }
+@media (max-width: 560px) { .kh[data-texte="130"] .kh-camera, .kh[data-texte="150"] .kh-camera { grid-column: auto; } }
 .kh-legende { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; padding: 0 2px; }
 .kh-legende .kh-mesure-piece, .kh-legende .kh-nom { grid-column: 1; }
 .kh-legende .kh-etat { grid-column: 2; grid-row: 1 / span 2; }
-.kh-direct { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #08080e; }
+.kh-direct { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--kh-noir); }
 .kh-direct[hidden] { display: none; }
 .kh-direct-tete { display: flex; align-items: center; gap: 12px; }
 .kh-direct-nom { flex: 1; min-width: 0; overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
-.kh-pastille { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #4a1f1a; color: #ffd9d3; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.kh-pastille { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--kh-alerte-fond); color: var(--kh-alerte-texte); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .kh-pastille::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--kh-alerte); }
 .kh-fermer { padding: 9px 18px; border: 0; border-radius: 12px; background: var(--kh-texte); color: var(--kh-fond) !important; font-weight: 600; }
 .kh-direct-cadre { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: #000; }
@@ -234,10 +270,160 @@
 .kh-nuit-heure { color: #45455a; font-size: 96px; font-size: min(26cqw, 42cqh); font-weight: 200; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 @keyframes kh-fondu { from { opacity: 0; } }
 
+.kh-pied { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px 0; }
+.kh-acces { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; margin-left: auto; padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--kh-doux) !important; font-size: 14px !important; }
+.kh-acces:hover { background: var(--kh-carte); color: var(--kh-texte) !important; }
+.kh-acces svg { width: 17px; height: 17px; }
 .kh-message { min-height: 1.35em; margin: 0; color: var(--kh-doux); font-size: 13px; }
 .kh-hors-ligne .kh-message { color: var(--kh-alerte); }
 .kh-hors-ligne .kh-defile { opacity: .5; pointer-events: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  .kh * { transition: none !important; animation: none !important; }
+/* Fenêtre (réglages d'accessibilité, confirmations). Sans <dialog> natif (vieux Safari), l'attribut
+   open suffit : elle se pose au centre par-dessus la tablette. */
+.kh-fenetre { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 6; display: none; width: min(560px, calc(100% - 24px)); height: fit-content; max-height: calc(100vh / var(--zoom) - 24px); margin: auto; padding: 18px; overflow-y: auto; border: 0; border-radius: 18px; background: var(--kh-carte); color: var(--kh-texte); box-shadow: 0 0 0 100vmax rgba(8, 8, 14, .6); }
+.kh-fenetre[open] { display: block; animation: kh-ouvre var(--moyen) var(--ease); }
+.kh-fenetre::backdrop { background: transparent; }
+.kh-fenetre-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 14px; }
+.kh-fenetre h2 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.kh-confort { display: flex; flex-direction: column; gap: 16px; }
+.kh-confort fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.kh-confort legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.kh-confort small { display: block; color: var(--kh-doux); font-size: 12.5px; font-weight: 400; }
+.kh-confort .kh-reessayer { align-self: flex-start; font-size: 13.5px; }
+.kh-confort-couleurs { grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); }
+.kh-confort-texte { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+label.kh-choix-bouton { display: block; padding: 9px 10px; font-size: 14px !important; cursor: pointer; transition: color var(--vite) var(--ease); }
+.kh-confort-texte .kh-choix-bouton { padding: 9px 0; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kh-choisi small { color: inherit; }
+.kh-choix-bouton input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.kh-choix-bouton:focus-within { outline: 2px solid var(--kh-accent); outline-offset: 2px; }
+/* Interrupteur : la pastille s'étire pendant le trajet, puis reprend sa forme. */
+.kh-interrupteur { display: flex; align-items: center; gap: 14px; min-height: 40px; cursor: pointer; }
+.kh-interrupteur > span { flex: 1; min-width: 0; }
+.kh-interrupteur input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.kh-interrupteur i { position: relative; flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--kh-carte-2); box-shadow: inset 0 0 0 1px var(--kh-doux); transition: background-color var(--moyen) var(--ease), box-shadow var(--moyen) var(--ease); }
+.kh-interrupteur i::before { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 999px; background: var(--kh-doux); transition: transform var(--moyen) var(--ease), background-color var(--moyen) var(--ease); }
+.kh-actionne i::before { animation: kh-eteint var(--moyen) var(--ease); }
+.kh-interrupteur input:checked + i { background: var(--kh-accent); box-shadow: inset 0 0 0 1px var(--kh-accent); }
+.kh-interrupteur input:checked + i::before { background: var(--kh-sur-accent); transform: translateX(18px); }
+.kh-actionne input:checked + i::before { animation-name: kh-allume; }
+.kh-interrupteur input:focus-visible + i { outline: 2px solid var(--kh-accent); outline-offset: 2px; }
+@keyframes kh-allume { 0% { transform: none; } 45% { transform: translateX(9px) scaleX(1.25); } }
+@keyframes kh-eteint { 0% { transform: translateX(18px); } 45% { transform: translateX(9px) scaleX(1.25); } }
+
+/* --- Animations. Apparitions : fondu et montée, les six premiers éléments décalés de 30 ms. */
+.kh-piece, .kh-a-carte, .kh-total, .kh-courbe-carte, .kh-camera-carte, .kh-bandeau, .kh-ligne { animation: kh-arrive var(--moyen) var(--ease) backwards; }
+.kh-piece:nth-child(2), .kh-a-carte:nth-child(2), .kh-total:nth-child(2), .kh-courbe-carte:nth-child(2), .kh-camera-carte:nth-child(2), .kh-ligne:nth-child(2) { animation-delay: .03s; }
+.kh-piece:nth-child(3), .kh-a-carte:nth-child(3), .kh-total:nth-child(3), .kh-courbe-carte:nth-child(3), .kh-camera-carte:nth-child(3), .kh-ligne:nth-child(3) { animation-delay: .06s; }
+.kh-piece:nth-child(4), .kh-a-carte:nth-child(4), .kh-courbe-carte:nth-child(4), .kh-camera-carte:nth-child(4), .kh-ligne:nth-child(4) { animation-delay: .09s; }
+.kh-piece:nth-child(5), .kh-a-carte:nth-child(5), .kh-courbe-carte:nth-child(5), .kh-camera-carte:nth-child(5), .kh-ligne:nth-child(5) { animation-delay: .12s; }
+.kh-piece:nth-child(n+6), .kh-a-carte:nth-child(n+6), .kh-courbe-carte:nth-child(n+6), .kh-camera-carte:nth-child(n+6), .kh-ligne:nth-child(n+6) { animation-delay: .15s; }
+@keyframes kh-arrive { from { opacity: 0; transform: translateY(var(--pas)); } }
+@keyframes kh-ouvre { from { opacity: 0; transform: scale(var(--petit)); } }
+@keyframes kh-disparait { to { opacity: 0; } }
+.kh-message span { display: inline-block; animation: kh-ouvre var(--moyen) var(--ease); }
+.kh .kh-part { animation: kh-disparait var(--vite) var(--ease) forwards; }
+.kh-direct.kh-ferme { pointer-events: none; }
+/* Attente : pulsation d'opacité, puis le contenu se fond à la place exacte du squelette. */
+.kh-courbe.kh-attente, .kh-cadre.kh-attente { color: var(--kh-doux); animation: kh-pulse 1s ease-in-out infinite alternate; }
+.kh-cadre.kh-attente { background: var(--kh-carte-2); }
+.kh-cadre.kh-attente img { opacity: 0; }
+.kh-cadre img { transition: opacity var(--moyen) var(--ease); }
+.kh-revele svg { animation: kh-fondu var(--moyen) var(--ease); }
+@keyframes kh-pulse { from { opacity: .45; } }
+.kh-tourne::before { content: ''; position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 3px solid var(--kh-trait); border-top-color: var(--kh-texte); border-radius: 50%; animation: kh-tour 1s linear infinite; }
+.kh-direct-image { position: relative; }
+@keyframes kh-tour { to { transform: rotate(360deg); } }
+/* Bouton qui devient une barre, puis une coche qui se dessine. */
+.kh .kh-travail, .kh .kh-fini { position: relative; overflow: hidden; }
+.kh .kh-travail, .kh .kh-fini { color: transparent !important; }
+.kh-travail > *, .kh-fini > :not(.kh-coche) { opacity: 0; }
+.kh-travail::before, .kh-travail::after { content: ''; position: absolute; top: calc(50% - 2px); left: 14px; right: 14px; height: 4px; border-radius: 99px; background: var(--kh-encre, var(--kh-texte)); opacity: .25; }
+.kh-travail::after { opacity: 1; animation: kh-barre 1s var(--ease) infinite; }
+@keyframes kh-barre { from { clip-path: inset(0 100% 0 0 round 99px); } 60% { clip-path: inset(0 0 0 0 round 99px); } to { clip-path: inset(0 0 0 100% round 99px); } }
+.kh-coche { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; color: var(--kh-encre, var(--kh-ok)); }
+.kh .kh-coche svg { width: 22px; height: 22px; color: inherit; stroke-dasharray: 1; animation: kh-trace var(--lent) var(--ease) backwards; }
+.kh-coche svg path { animation: kh-trace var(--lent) var(--ease) .2s backwards; }
+@keyframes kh-trace { from { stroke-dashoffset: 1; } }
+.kh .kh-secousse { animation: kh-secousse var(--lent) linear; }
+@keyframes kh-secousse { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+/* Chiffres qui roulent : la roue porte l'ancien chiffre au-dessus ou au-dessous du nouveau. */
+.kh-chiffre { display: inline-block; overflow: hidden; vertical-align: bottom; }
+.kh-chiffre i { position: relative; display: block; font-style: normal; animation: kh-monte var(--lent) var(--ease); }
+.kh-chiffre i::before { content: attr(data-avant); position: absolute; left: 0; top: -100%; }
+.kh-chiffre .kh-descend { animation-name: kh-descend; }
+.kh-chiffre .kh-descend::before { top: 100%; }
+@keyframes kh-monte { from { transform: translateY(100%); } }
+@keyframes kh-descend { from { transform: translateY(-100%); } }
+/* Action principale, aimantée par la souris (--ax, --ay posés par confort.js). */
+.kh .kh-principal { transform: translate(var(--ax, 0px), var(--ay, 0px)); transition: background-color var(--vite) var(--ease), transform var(--lent) var(--ease); }
+.kh .kh-principal:active:not(:disabled) { transform: translate(var(--ax, 0px), var(--ay, 0px)) scale(var(--presse)); }
+
+/* --- Accessibilité : attributs posés par confort.js. Les palettes changent les jetons, jamais la
+   page par un filtre ; écarts vérifiés par simulation (protanopie, deutéranopie, tritanopie). */
+.kh[data-texte="115"] { --zoom: 1.15; }
+.kh[data-texte="130"] { --zoom: 1.3; }
+.kh[data-texte="150"] { --zoom: 1.5; }
+.kh[data-couleurs="rouge-vert"] {
+  --kh-accent: #8a8af5; --kh-chaud: #ffd972; --kh-chaud-fond: #3a3418; --kh-chaud-trait: #6b5f24; --kh-ok: #8fd3ff; --kh-ok-fond: #16324a;
+  --kh-alerte: #f0781e; --kh-alerte-fond: #43260c; --kh-alerte-trait: #96501a; --kh-alerte-texte: #ffe0c2; --kh-sur-alerte: #2a1403;
+  --kh-zone-froid: #4f8fe6; --kh-zone-frais: #8fd0ff; --kh-zone-confort: #ececf6; --kh-zone-chaud: #ffd972; --kh-zone-brulant: #f0781e;
 }
+.kh[data-couleurs="bleu-jaune"] {
+  --kh-accent: #8f9bf2; --kh-chaud: #ffd0c2; --kh-chaud-fond: #3d2c27; --kh-chaud-trait: #6e5046; --kh-sur-chaud: #2b1a14; --kh-froid: #4fc3d9; --kh-ok: #2fd0bd; --kh-ok-fond: #103a36;
+  --kh-alerte: #ff5f6b; --kh-alerte-fond: #4a161c; --kh-alerte-trait: #963040; --kh-alerte-texte: #ffd5d8; --kh-sur-alerte: #2a0508;
+  --kh-zone-froid: #1fa8bd; --kh-zone-frais: #7fe3ea; --kh-zone-confort: #ececf6; --kh-zone-chaud: #ffb3a6; --kh-zone-brulant: #ff5f6b;
+}
+.kh[data-couleurs="gris"] {
+  --kh-fond: #131315; --kh-carte: #1f1f22; --kh-carte-2: #2a2a2e; --kh-trait: #3d3d43; --kh-texte: #eeeeef; --kh-doux: #a2a2a8; --kh-noir: #0a0a0b;
+  --kh-accent: #b4b4ba; --kh-sur-accent: #131315; --kh-chaud: #f0f0f2; --kh-chaud-fond: #36363b; --kh-chaud-trait: #66666e; --kh-sur-chaud: #131315; --kh-froid: #9a9aa2; --kh-ok: #c8c8ce; --kh-ok-fond: #2f2f34;
+  --kh-alerte: #ffffff; --kh-alerte-fond: #3c3c42; --kh-alerte-trait: #a0a0a8; --kh-alerte-texte: #ffffff; --kh-sur-alerte: #131315;
+  --kh-zone-froid: #8e8e96; --kh-zone-frais: #b0b0b8; --kh-zone-confort: #d2d2d8; --kh-zone-chaud: #e8e8ec; --kh-zone-brulant: #ffffff;
+}
+/* Les emojis du ciel n'ont pas de jeton : eux seuls perdent leur couleur par un filtre. */
+.kh[data-couleurs="gris"] .kh-a-ciel-icone, .kh[data-couleurs="gris"] .kh-a-prevision > [aria-hidden] { filter: grayscale(1); }
+/* Contraste renforcé : 7:1 au moins pour le texte, un bord visible autour de ce qui n'avait qu'un fond. */
+.kh[data-contraste] {
+  --kh-fond: #08080e; --kh-carte: #101018; --kh-carte-2: #1a1a26; --kh-trait: #8a8aa8; --kh-texte: #ffffff; --kh-doux: #d0d0e0; --kh-noir: #000;
+  --kh-accent: #b0b0ff; --kh-sur-accent: #08080e; --kh-chaud: #ffc566; --kh-chaud-trait: #ffc566; --kh-froid: #8fceff; --kh-ok: #6fe8b0; --kh-alerte: #ffa79c; --kh-alerte-trait: #ffa79c; --kh-rail: #5c5c78;
+  --kh-zone-froid: #8fbcff; --kh-zone-frais: #a0dcff; --kh-zone-confort: #6fe8b0; --kh-zone-chaud: #ffb885; --kh-zone-brulant: #ffa79c;
+}
+.kh[data-contraste][data-couleurs="rouge-vert"] {
+  --kh-chaud: #ffe28f; --kh-chaud-trait: #ffe28f; --kh-ok: #a6dcff; --kh-alerte: #ff9d52; --kh-alerte-trait: #ff9d52;
+  --kh-zone-frais: #b5e0ff; --kh-zone-confort: #ffffff; --kh-zone-chaud: #ffe28f; --kh-zone-brulant: #ff9d52;
+}
+.kh[data-contraste][data-couleurs="bleu-jaune"] {
+  --kh-accent: #b0baff; --kh-chaud: #ffdccf; --kh-chaud-trait: #ffdccf; --kh-froid: #6fd6e8; --kh-ok: #5fe6d4; --kh-alerte: #ff9aa2; --kh-alerte-trait: #ff9aa2;
+  --kh-zone-froid: #5fd0e2; --kh-zone-frais: #a5f0f5; --kh-zone-confort: #ffffff; --kh-zone-chaud: #ffcabf; --kh-zone-brulant: #ff9aa2;
+}
+.kh[data-contraste][data-couleurs="gris"] {
+  --kh-fond: #0a0a0b; --kh-carte: #121214; --kh-carte-2: #1c1c1f; --kh-trait: #94949c; --kh-doux: #d4d4d8; --kh-accent: #cfcfd6; --kh-chaud: #f4f4f6; --kh-chaud-trait: #f4f4f6; --kh-froid: #b8b8c0; --kh-ok: #d8d8de; --kh-alerte: #ffffff; --kh-alerte-trait: #ffffff; --kh-rail: #62626a;
+  --kh-zone-froid: #b0b0b8; --kh-zone-frais: #c4c4cc; --kh-zone-confort: #dadae0; --kh-zone-chaud: #ececf0; --kh-zone-brulant: #ffffff;
+}
+.kh[data-contraste] .kh-tuile, .kh[data-contraste] .kh-a-carte, .kh[data-contraste] .kh-total, .kh[data-contraste] .kh-puce, .kh[data-contraste] .kh-choix, .kh[data-contraste] .kh-rond, .kh[data-contraste] .kh-fenetre { outline: 1px solid var(--kh-trait); outline-offset: -1px; }
+.kh[data-contraste] .kh-indispo { opacity: 1; }
+.kh[data-contraste] .kh-indispo.kh-tuile { outline-style: dashed; }
+.kh[data-contraste] :focus-visible { outline: 3px solid var(--kh-accent); outline-offset: 2px; }
+.kh[data-contraste] .kh-nuit-heure { color: #8a8aa8; }
+/* Texte agrandi au téléphone, écran trop bas : l'en-tête mangerait la place, toute la page défile. */
+@media (max-height: 480px) {
+  .kh { overflow-y: auto; }
+  .kh > * { flex: none; }
+  .kh > .kh-defile, .kh > .kh-espace { flex: none; overflow: visible; }
+  .kh > .kh-direct, .kh > .kh-nuit { position: fixed; }
+}
+@media (max-width: 560px), (max-height: 760px) {
+  .kh[data-texte="130"], .kh[data-texte="150"] { overflow-y: auto; }
+  .kh[data-texte="130"] > *, .kh[data-texte="150"] > * { flex: none; }
+  .kh[data-texte="130"] > .kh-defile, .kh[data-texte="130"] > .kh-espace, .kh[data-texte="150"] > .kh-defile, .kh[data-texte="150"] > .kh-espace { overflow: visible; }
+  .kh[data-texte="130"] > .kh-direct, .kh[data-texte="130"] > .kh-nuit, .kh[data-texte="150"] > .kh-direct, .kh[data-texte="150"] > .kh-nuit { position: fixed; }
+}
+/* Police plus lisible : de l'air entre les lettres, les mots et les lignes. */
+.kh[data-lisible], .kh[data-lisible] * { letter-spacing: .04em !important; word-spacing: .12em !important; line-height: 1.6 !important; }
+.kh[data-lisible] .kh-titre-piece, .kh[data-lisible] .kh-a-titre, .kh[data-lisible] .kh-mesure-piece { text-transform: none; }
+/* Animations réduites : les fondus restent, rien ne bouge ni ne boucle. Posé par confort.js, qui part
+   du réglage du système et laisse le choix fait ici l'emporter. */
+.kh[data-calme] { --pas: 0px; --presse: 1; --petit: 1; }
+.kh[data-calme] *, .kh[data-calme] *::before, .kh[data-calme] *::after { animation-iteration-count: 1 !important; animation-delay: 0s !important; scroll-behavior: auto !important; }
+.kh[data-calme] .kh-interrupteur i::before { transition: background-color var(--moyen); animation: none; }
+.kh[data-calme] .kh-glisse::before, .kh[data-calme] .kh-secousse, .kh[data-calme] .kh-coche svg, .kh[data-calme] .kh-coche path, .kh[data-calme] .kh-travail::after, .kh[data-calme] .kh-tourne::before { animation: none; }

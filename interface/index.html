@@ -14,7 +14,9 @@
   <style>
     html, body { height: 100%; margin: 0; background: #12121c; }
     #hub { height: 100%; }
-    .attente { display: grid; place-items: center; height: 100%; color: #9a9ab4; font: 15px system-ui, sans-serif; }
+    .attente { display: grid; place-items: center; height: 100%; margin: 0; padding: 0 20px; color: #9a9ab4; font: 15px system-ui, sans-serif; text-align: center; animation: attente 1s ease-in-out infinite alternate; }
+    @keyframes attente { from { opacity: .55; } }
+    @media (prefers-reduced-motion: reduce) { .attente { animation: none; } }
   </style>
 </head>
 <body>

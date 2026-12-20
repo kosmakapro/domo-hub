@@ -27,13 +27,13 @@ Si vous préférez le faire installer : <https://kutimo.fr/installation-domotiqu
 
 Les commandes supposent un compte `domo` et le dossier `/opt/domo-hub` ; adaptez-les.
 
-1. Télécharger `domo-hub-1.1.1.tgz` depuis la
+1. Télécharger `domo-hub-1.2.0.tgz` depuis la
    [dernière version publiée](https://github.com/kosmakapro/domo-hub/releases/latest), la copier sur la machine, puis la décompresser :
 
    ```bash
    sudo useradd --system --no-create-home domo     # compte dédié, sans mot de passe
    sudo mkdir -p /opt/domo-hub
-   sudo tar -xzf domo-hub-1.1.1.tgz -C /opt/domo-hub --strip-components=1
+   sudo tar -xzf domo-hub-1.2.0.tgz -C /opt/domo-hub --strip-components=1
    sudo chown -R domo: /opt/domo-hub
    ```
 
@@ -164,6 +164,12 @@ Aucune étape de construction : les fichiers de `interface/` sont servis tels qu
 | `meteo` | aucune (lecture seule) ; `piece` facultative | `weather.*` ; prévisions par `weather.get_forecasts` (toutes les 30 min), vent en km/h |
 
 Un panneau d'alarme qui exige un code n'est pas encore géré : le hub n'en transmet aucun.
+
+### Accessibilité
+
+Le bouton « Accessibilité », en bas de la tablette, règle les couleurs (rouge-vert, bleu-jaune, niveaux de
+gris), la taille du texte (100 à 150 %), un contraste renforcé, des animations réduites et une police plus
+lisible. Au départ, la tablette suit les réglages de l'appareil ; les choix faits ici restent sur cet appareil.
 
 ### Accueil
 
