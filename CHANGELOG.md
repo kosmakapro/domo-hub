@@ -4,6 +4,15 @@ Domo Hub suit le [versionnage sémantique](https://semver.org/lang/fr/) : une ve
 demander de modifier `maison.json`, une version mineure ajoute sans rien casser, un correctif
 ne change que le comportement fautif.
 
+## 1.2.1 — 20/12/2026
+
+- Lecture : titres des pièces plus grands et en minuscules, textes des boutons à 14 px au moins, noms d'appareils
+  qui passent à la ligne au lieu d'être coupés.
+- Météo dessinée au trait, comme les autres icônes, au lieu d'un emoji.
+- Accueil allégé : dans une carte, les appareils sont séparés par un filet et non plus par un second cadre ;
+  tuiles en couleur pleine, sans dégradé.
+- `DESIGN.md` décrit les choix d'interface : couleurs, tailles, gestes, accessibilité.
+
 ## 1.2.0 — 20/12/2026
 
 - Accessibilité : un bouton en bas de la tablette règle les couleurs (rouge-vert, bleu-jaune, niveaux de gris),

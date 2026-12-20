@@ -14,7 +14,7 @@ const ICONES = {
   prise: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
   serrure: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   ouvert: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
-  ambiance: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/>',
+  ambiance: '<path d="M7 4.5v15L19 12Z"/>',
   alarme: '<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/>',
   media: '<path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
   aspirateur: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/>',
@@ -35,10 +35,23 @@ const ICONES = {
 // Une mesure prend l'icône de son genre : thermomètre du chauffage, goutte de la fuite.
 ICONES.temperature = ICONES.chauffage;
 ICONES.humidite = ICONES.fuite;
-// Ciel d'une condition météo (noms de Home Assistant) : en emoji, en couleur sans rien dessiner.
+// Ciel d'une condition météo (noms de Home Assistant) : mêmes traits que les autres icônes, jamais des
+// emojis, dont le dessin change d'un appareil à l'autre. [icône, teinte].
+const NUAGE = '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/>';
+Object.assign(ICONES, {
+  soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  lune: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  nuage: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  brume: `${NUAGE}<path d="M16 17H7M17 21H9"/>`,
+  pluie: `${NUAGE}<path d="M16 14v6M8 14v6M12 16v6"/>`,
+  orage: '<path d="M6 16.33A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.97"/><path d="m13 12-3 5h4l-3 5"/>',
+  neige: `${NUAGE}<path d="M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01"/>`,
+  vent: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2M17.5 8a2.5 2.5 0 1 1 2 4H2M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+});
 const CIEL = {
-  sunny: '☀️', 'clear-night': '🌙', partlycloudy: '⛅', cloudy: '☁️', fog: '🌫️', rainy: '🌧️', pouring: '🌧️',
-  lightning: '🌩️', 'lightning-rainy': '⛈️', snowy: '❄️', 'snowy-rainy': '🌨️', hail: '🌨️', windy: '💨', 'windy-variant': '💨', exceptional: '⚠️',
+  sunny: ['soleil', 'soleil'], 'clear-night': ['lune'], partlycloudy: ['meteo', 'soleil'], cloudy: ['nuage'], fog: ['brume'],
+  rainy: ['pluie', 'eau'], pouring: ['pluie', 'eau'], lightning: ['orage', 'soleil'], 'lightning-rainy': ['orage', 'soleil'],
+  snowy: ['neige', 'eau'], 'snowy-rainy': ['neige', 'eau'], hail: ['neige', 'eau'], windy: ['vent'], 'windy-variant': ['vent'], exceptional: ['alerte', 'soleil'],
 };
 const icone = (nom) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[nom]}</svg>`;
 
@@ -549,7 +562,7 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
         trace, bornes,
       ]);
     };
-    zone.append(el('div', { class: 'kh-defile' }, [
+    zone.append(el('div', { class: 'kh-defile', tabindex: '0', role: 'region', 'aria-label': T.energie }, [
       totaux.length ? el('div', { class: 'kh-totaux' }, totaux) : null,
       el('div', { class: 'kh-grille kh-grille-large' }, maison.pieces.flatMap((p) => mesures.filter((a) => a.piece === p.id)).map(carte)),
     ]));
@@ -611,6 +624,10 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
   };
   const tempsDe = (a) => { const e = etat[a.id] || {}; return e.indisponible ? null : a.type === 'chauffage' ? e.temperature : e.valeur; };
 
+  const imageCiel = (condition, classe = '') => {
+    const [nom, teinte] = CIEL[condition] || [];
+    return el('span', { class: `${classe}${teinte ? ` kh-a-ciel-${teinte}` : ''}`, html: nom ? icone(nom) : '' });
+  };
   const cartesAccueil = [
     meteos.length && { cle: 'meteo', titre: T.meteo, icone: 'meteo', monter: changeante(() => JSON.stringify(meteos.map((a) => etat[a.id])), () => meteos.flatMap((a) => {
       const e = etat[a.id] || {};
@@ -618,12 +635,12 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
       const details = [typeof e.humidite === 'number' && dire('humiditeA', entier.format(e.humidite)), typeof e.vent === 'number' && dire('ventA', entier.format(e.vent))].filter(Boolean).join(' · ');
       return [
         el('div', { class: 'kh-a-ciel' }, [
-          el('span', { class: 'kh-a-ciel-icone', 'aria-hidden': 'true', text: CIEL[e.condition] || '' }),
+          imageCiel(e.condition, 'kh-a-ciel-icone'),
           el('div', {}, [grand(a.id, degres(e.temperature)), el('div', { text: ciel(e.condition) }), details ? el('div', { class: 'kh-a-doux', text: details }) : null]),
         ]),
         (e.previsions || []).length ? el('div', { class: 'kh-a-previsions' }, e.previsions.slice(0, 5).map((f) => el('div', { class: 'kh-a-prevision', title: ciel(f.condition) }, [
           el('span', { class: 'kh-a-doux', text: nomJour(f.jour) }),
-          el('span', { 'aria-hidden': 'true', text: CIEL[f.condition] || '' }),
+          imageCiel(f.condition),
           el('strong', { text: typeof f.max === 'number' ? `${entier.format(f.max)}°` : '—' }),
           el('span', { class: 'kh-a-doux', text: typeof f.min === 'number' ? `${entier.format(f.min)}°` : '' }),
         ]))) : null,
