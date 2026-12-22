@@ -94,7 +94,12 @@ export function versHA(a, modif) {
     case 'lampe':
       if (modif.allume === false) return [{ domaine, service: 'turn_off', donnees: cible }];
       return [{ domaine, service: 'turn_on', donnees: domaine === 'light' && modif.intensite ? { ...cible, brightness_pct: modif.intensite } : cible }];
-    case 'volet': return [{ domaine: 'cover', service: 'set_cover_position', donnees: { ...cible, position: modif.position } }];
+    case 'volet': {
+      // Aux deux bouts, ouvrir/fermer : beaucoup de volets radio refusent set_cover_position.
+      const bout = { 0: 'close_cover', 100: 'open_cover' }[modif.position];
+      if (bout) return [{ domaine: 'cover', service: bout, donnees: cible }];
+      return [{ domaine: 'cover', service: 'set_cover_position', donnees: { ...cible, position: modif.position } }];
+    }
     case 'chauffage': return [{ domaine: 'climate', service: 'set_temperature', donnees: { ...cible, temperature: modif.consigne } }];
     case 'prise': return [{ domaine, service: modif.allume ? 'turn_on' : 'turn_off', donnees: cible }];
     case 'serrure': return [{ domaine: 'lock', service: modif.verrouille ? 'lock' : 'unlock', donnees: cible }];

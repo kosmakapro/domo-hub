@@ -94,6 +94,8 @@ test('Home Assistant : chaque modification devient le bon appel de service', () 
   assert.equal(versHA({ type: 'lampe', entite: 'light.x' }, { allume: false })[0].service, 'turn_off');
   assert.equal(versHA({ type: 'prise', entite: 'switch.y' }, { allume: true })[0].domaine, 'switch');
   assert.deepEqual(versHA({ type: 'volet', entite: 'cover.z' }, { position: 30 })[0].donnees, { entity_id: 'cover.z', position: 30 });
+  assert.deepEqual(versHA({ type: 'volet', entite: 'cover.z' }, { position: 0 }), [{ domaine: 'cover', service: 'close_cover', donnees: { entity_id: 'cover.z' } }]);
+  assert.equal(versHA({ type: 'volet', entite: 'cover.z' }, { position: 100 })[0].service, 'open_cover');
   assert.equal(versHA({ type: 'serrure', entite: 'lock.p' }, { verrouille: false })[0].service, 'unlock');
 });
 

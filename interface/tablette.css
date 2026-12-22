@@ -209,8 +209,9 @@
 .kh-a-corps { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .kh-a-doux { color: var(--kh-doux); font-size: 13px; }
 .kh-a-grand { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.kh-a-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; font-variant-numeric: tabular-nums; }
-.kh-a-gauche { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Texte agrandi au téléphone : la valeur passe sous le nom, qui n'est jamais coupé. */
+.kh-a-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; min-width: 0; font-variant-numeric: tabular-nums; }
+.kh-a-gauche { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: break-word; }
 .kh-a-gauche svg { flex: none; width: 17px; height: 17px; }
 .kh-a-humidite { margin-right: 10px; }
 .kh-a-dehors { padding-bottom: 8px; border-bottom: 1px solid var(--kh-carte-2); }
@@ -263,7 +264,7 @@
 .kh-direct { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--kh-noir); }
 .kh-direct[hidden] { display: none; }
 .kh-direct-tete { display: flex; align-items: center; gap: 12px; }
-.kh-direct-nom { flex: 1; min-width: 0; overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.kh-direct-nom { flex: 1; min-width: 0; overflow-wrap: break-word; font-size: 18px; line-height: 1.2; }
 .kh-pastille { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--kh-alerte-fond); color: var(--kh-alerte-texte); font-size: 13px; font-weight: 600; }
 .kh-pastille::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--kh-alerte); }
 .kh-fermer { padding: 9px 18px; border: 0; border-radius: 12px; background: var(--kh-texte); color: var(--kh-fond) !important; font-weight: 600; }
@@ -392,7 +393,8 @@ label.kh-choix-bouton { display: block; padding: 9px 10px; font-size: 14px !impo
 }
 /* Les emojis du ciel n'ont pas de jeton : eux seuls perdent leur couleur par un filtre. */
 /* Contraste renforcé : 7:1 au moins pour le texte, un bord visible autour de ce qui n'avait qu'un fond. */
-.kh[data-contraste] {
+/* `:where(html…)` : la démo de kutimo.fr suit aussi le réglage du site, sans prendre le pas sur une palette choisie. */
+:where(html[data-contraste]) .kh, .kh[data-contraste] {
   --kh-fond: #08080e; --kh-carte: #101018; --kh-carte-2: #1a1a26; --kh-trait: #8a8aa8; --kh-texte: #ffffff; --kh-doux: #d0d0e0; --kh-noir: #000;
   --kh-accent: #b0b0ff; --kh-sur-accent: #08080e; --kh-chaud: #ffc566; --kh-chaud-trait: #ffc566; --kh-froid: #8fceff; --kh-ok: #6fe8b0; --kh-alerte: #ffa79c; --kh-alerte-trait: #ffa79c; --kh-rail: #5c5c78;
   --kh-zone-froid: #8fbcff; --kh-zone-frais: #a0dcff; --kh-zone-confort: #6fe8b0; --kh-zone-chaud: #ffb885; --kh-zone-brulant: #ffa79c;

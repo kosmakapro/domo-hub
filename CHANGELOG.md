@@ -4,6 +4,12 @@ Domo Hub suit le [versionnage sémantique](https://semver.org/lang/fr/) : une ve
 demander de modifier `maison.json`, une version mineure ajoute sans rien casser, un correctif
 ne change que le comportement fautif.
 
+## 1.2.2 — 22/12/2026
+
+- Volets sans réglage de position (radio, retour d'état supposé) : toucher la tuile ou lancer une ambiance les ouvre
+  et les ferme de nouveau. Home Assistant refusait l'ordre « aller à 0 ou 100 % ».
+- Accueil : avec un texte agrandi, un nom long (« Salle de bain », « Lave-linge ») passe à la ligne au lieu d'être coupé.
+
 ## 1.2.1 — 20/12/2026
 
 - Lecture : titres des pièces plus grands et en minuscules, textes des boutons à 14 px au moins, noms d'appareils

@@ -27,13 +27,13 @@ Si vous préférez le faire installer : <https://kutimo.fr/installation-domotiqu
 
 Les commandes supposent un compte `domo` et le dossier `/opt/domo-hub` ; adaptez-les.
 
-1. Télécharger `domo-hub-1.2.1.tgz` depuis la
+1. Télécharger `domo-hub-1.2.2.tgz` depuis la
    [dernière version publiée](https://github.com/kosmakapro/domo-hub/releases/latest), la copier sur la machine, puis la décompresser :
 
    ```bash
    sudo useradd --system --no-create-home domo     # compte dédié, sans mot de passe
    sudo mkdir -p /opt/domo-hub
-   sudo tar -xzf domo-hub-1.2.1.tgz -C /opt/domo-hub --strip-components=1
+   sudo tar -xzf domo-hub-1.2.2.tgz -C /opt/domo-hub --strip-components=1
    sudo chown -R domo: /opt/domo-hub
    ```
 

@@ -69,6 +69,7 @@ Source : jetons `--kh-*` en tête de `interface/tablette.css`.
 - Corrigé : dégradés des tuiles, titres en petites capitales, cartes emboîtées, rayon de 18, météo en emoji, textes interactifs sous 14 px, noms d'appareils coupés, noir pur.
 - Points perdus, assumés (identité du produit) : police du système sans paire titre et texte ; accent indigo.
 - Autres exceptions : blanc et noir purs réservés au « contraste renforcé » ; heure de l'écran de nuit volontairement terne.
+- 22/12/2026, contrôle sur la démo publique : gestes, contrastes et réglages conformes. Corrigé : noms encore coupés à 150 % sur l'accueil (320 et 390 px). Le correctif est mesuré à 100 et 150 %, de 320 à 1180 px.
 
 ## Journal
 
