@@ -169,7 +169,7 @@ test('nom d’hôte : le hub ne répond qu’aux adresses, aux noms locaux et à
   const code = async (Host, path = '/api/maison') => (await demander(s.port, { path, headers: { Host } })).code;
   try {
     await attendre(() => s.sortie.includes('[hub]'), 5000);
-    for (const h of ['127.0.0.1:8088', '192.168.1.20', '[::1]:8088', '[fe80::1]', 'localhost:8088', 'kutimo-pi', 'pi.local', 'PI.LOCAL.:8088', 'hub.home.arpa', 'pi.reseau.ts.net:8443', 'hub.exemple.fr:8443']) assert.equal(await code(h), 200, h);
+    for (const h of ['127.0.0.1:8088', '192.168.1.20', '[::1]:8088', '[fe80::1]', 'localhost:8088', 'raspberrypi', 'pi.local', 'PI.LOCAL.:8088', 'hub.home.arpa', 'pi.reseau.ts.net:8443', 'hub.exemple.fr:8443']) assert.equal(await code(h), 200, h);
     for (const h of ['pirate.example', '192.168.1.20.pirate.example', 'local.pirate.example', 'pirate.maison', 'xlocal.fr', 'hub.exemple.fr.pirate.example', 'pirate.example:8088']) assert.equal(await code(h), 421, h);
     assert.equal(await code('pirate.example', '/'), 421, 'les pages aussi');
     const ws = (hote) => new Promise((ok) => {
