@@ -2,10 +2,12 @@
 //   HA_URL et HA_TOKEN définis → maison réelle, par Home Assistant ;
 //   sinon                       → maison simulée (essai, démonstration).
 //   EXTENSION=<dossier>             → modules propres à une installation (voir README) ;
-//   HTTPS_PORT + HTTPS_CERT/HTTPS_CLE → écoute aussi en https (micro, dictée), sur HTTPS_HOTE si donné.
+//   HTTPS_PORT + HTTPS_CERT/HTTPS_CLE → écoute aussi en https (micro, dictée), sur HTTPS_HOTE si donné ;
+//   HOTES=<nom,nom>                 → noms de domaine acceptés en plus des adresses et des noms locaux.
 // Pas d'authentification : le hub se place sur le réseau local, jamais directement sur internet.
 import http from 'node:http';
 import https from 'node:https';
+import net from 'node:net';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -40,6 +42,15 @@ const json = (res, code, corps) => {
   res.end(JSON.stringify(corps));
 };
 
+// Un site malveillant peut faire pointer son propre nom vers le hub (« DNS rebinding ») : le navigateur le croit alors
+// chez lui, et il commanderait la maison. Seuls passent les noms que personne ne peut acheter ; `.maison` se vend.
+const HOTES = (process.env.HOTES || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+const NOM_LOCAL = /^[^.]+$|\.(local|localhost|lan|home|home\.arpa|internal|fritz\.box|ts\.net)$/;
+function hoteConnu(req) {
+  const h = (req.headers.host || '').toLowerCase().replace(/:\d+$/, '').replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  return net.isIP(h) > 0 || NOM_LOCAL.test(h) || HOTES.includes(h);
+}
+
 function lireCorps(req, max = 8192) {
   // Un site ouvert dans un navigateur de la maison peut poster du texte ou un formulaire sans accord préalable, pas du
   // JSON : l'exiger l'empêche de piloter la maison (le hub ne répond à aucune demande CORS).
@@ -49,7 +60,8 @@ function lireCorps(req, max = 8192) {
     req.setEncoding('utf8');
     req.on('data', (bout) => {
       corps += bout;
-      if (corps.length > max) { reject(new CommandeInvalide('requête trop longue')); req.destroy(); }
+      // La suite est lue et jetée : couper la connexion ici empêcherait la réponse 400 de partir.
+      if (corps.length > max) { req.removeAllListeners('data').resume(); reject(new CommandeInvalide('requête trop longue')); }
     });
     req.on('end', () => {
       try { resolve(JSON.parse(corps)); } catch { reject(new CommandeInvalide('JSON illisible')); }
@@ -106,6 +118,7 @@ async function fichier(req, res) {
 }
 
 async function traiter(req, res) {
+  if (!hoteConnu(req)) return json(res, 421, { erreur: 'nom de domaine inconnu du hub : l’ajouter à la variable HOTES (voir README)' });
   const route = req.url.split('?')[0];
   try {
     if (req.method === 'GET' && route === '/api/maison') return json(res, 200, { maison: maisonPublique, etat: source.lire(), vie: source.vie(), mode: source.mode, extension: extensionTablette });
@@ -154,7 +167,15 @@ async function traiter(req, res) {
 }
 
 // WebSocket : seule l'extension sait qu'en faire (le hub lui-même n'en ouvre aucun).
-const upgrade = (req, socket, tete) => (extension && extension.upgrade ? extension.upgrade(req, socket, tete) : socket.destroy());
+// Son erreur ferme cette connexion, jamais le hub.
+async function upgrade(req, socket, tete) {
+  socket.on('error', () => {});
+  if (!hoteConnu(req) || !extension || !extension.upgrade) { socket.destroy(); return; }
+  try { await extension.upgrade(req, socket, tete); } catch (e) {
+    console.error(`[hub] extension, WebSocket : ${e.message}`);
+    socket.destroy();
+  }
+}
 
 const serveur = http.createServer(traiter).on('upgrade', upgrade);
 serveur.listen(PORT, () => {
@@ -166,9 +187,8 @@ if (process.env.HTTPS_PORT) demarrerHttps();
 // Le https ne doit jamais empêcher le hub de démarrer : sans certificat, on reste en http.
 function demarrerHttps() {
   const lire = () => ({ cert: readFileSync(process.env.HTTPS_CERT), key: readFileSync(process.env.HTTPS_CLE) });
-  let cles;
-  try { cles = lire(); } catch (e) { console.error(`[hub] https désactivé : ${e.message}`); return; }
-  const serveurTls = https.createServer(cles, traiter).on('upgrade', upgrade);
+  let serveurTls;
+  try { serveurTls = https.createServer(lire(), traiter).on('upgrade', upgrade); } catch (e) { console.error(`[hub] https désactivé : ${e.message}`); return; }
   // Certificat renouvelé sur le disque (Let's Encrypt, 90 jours) : repris sans redémarrage.
   setInterval(() => { try { serveurTls.setSecureContext(lire()); } catch {} }, 12 * 3600 * 1000).unref();
   const hote = process.env.HTTPS_HOTE || undefined;

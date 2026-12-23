@@ -4,6 +4,17 @@ Domo Hub suit le [versionnage sémantique](https://semver.org/lang/fr/) : une ve
 demander de modifier `maison.json`, une version mineure ajoute sans rien casser, un correctif
 ne change que le comportement fautif.
 
+## 1.2.3 — 23/12/2026
+
+- Sécurité : un site malveillant ouvert dans la maison ne peut plus se faire passer pour le hub et le commander (« DNS
+  rebinding »). **À faire si la tablette ouvre le hub par votre propre nom de domaine** : l'ajouter à la variable `HOTES`.
+- Une ambiance ou un automatisme va jusqu'au bout même si un appareil est en panne ; ceux qui échouent sont nommés.
+- L'écran ne revient plus en arrière après une réponse lente de Home Assistant.
+- Des appuis rapprochés sur + ou − du chauffage comptent tous ; un curseur touché sans être déplacé ne se fige plus.
+- Un certificat https abîmé ou une extension dont le WebSocket plante n'arrête plus le hub.
+- Prévisions météo redemandées après 5 minutes si Home Assistant n'était pas prêt au démarrage.
+- Au démarrage, le journal nomme les appareils sans `entite`. Une requête trop longue reçoit bien sa réponse d'erreur.
+
 ## 1.2.2 — 22/12/2026
 
 - Volets sans réglage de position (radio, retour d'état supposé) : toucher la tuile ou lancer une ambiance les ouvre

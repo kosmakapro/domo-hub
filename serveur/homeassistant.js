@@ -141,6 +141,9 @@ export async function creerHomeAssistant(maison, { url, jeton, intervalle = 3000
     return r.json();
   };
 
+  const sansEntite = maison.appareils.filter((a) => !a.entite && !a.go2rtc).map((a) => a.id);
+  if (sansEntite.length) console.error(`[hub] sans « entite » dans la maison, donc toujours indisponibles : ${sansEntite.join(', ')}`);
+
   const indisponible = () => Object.fromEntries(maison.appareils.map((a) => [a.id, { indisponible: true }]));
   let etat = indisponible();
   let brut = new Map();
@@ -173,18 +176,33 @@ export async function creerHomeAssistant(maison, { url, jeton, intervalle = 3000
     for (const a of meteos) {
       appel('/api/services/weather/get_forecasts?return_response', { method: 'POST', body: JSON.stringify({ entity_id: a.entite, type: 'daily' }) }, DELAI_LECTURE)
         .then((r) => previsions.set(a.id, previsionsDepuisHA((((r && r.service_response) || r || {})[a.entite] || {}).forecast)))
-        .catch((e) => console.error(`[hub] prévisions ${a.entite} : ${e.message}`));
+        .catch((e) => {
+          console.error(`[hub] prévisions ${a.entite} : ${e.message}`);
+          previsionsLues = Date.now() - 25 * 60000; // nouvel essai dans 5 min
+        });
     }
   }
   const abonnes = new Set();
   const publier = () => abonnes.forEach((f) => f(etat));
 
+  // Un appareil qui refuse n'arrête pas les suivants : une ampoule débranchée ne doit pas empêcher
+  // une ambiance de fermer la porte. Rend les appareils en échec ; lève si aucun n'a répondu.
   async function envoyer(commandes) {
+    const echecs = [];
+    let premiere;
     for (const { appareil, modif } of commandes) {
-      for (const { domaine, service, donnees } of versHA(appareil, modif)) {
-        await appel(`/api/services/${domaine}/${service}`, { method: 'POST', body: JSON.stringify(donnees) }, DELAI_ACTION);
+      try {
+        for (const { domaine, service, donnees } of versHA(appareil, modif)) {
+          await appel(`/api/services/${domaine}/${service}`, { method: 'POST', body: JSON.stringify(donnees) }, DELAI_ACTION);
+        }
+      } catch (e) {
+        console.error(`[hub] ${appareil.id} : ${e.message}`);
+        echecs.push(appareil.id);
+        premiere = premiere || e;
       }
     }
+    if (premiere && echecs.length === commandes.length) throw premiere;
+    return echecs;
   }
 
   // Chaque relecture compare l'avant et l'après : c'est là que partent les automatismes du hub.
@@ -200,8 +218,16 @@ export async function creerHomeAssistant(maison, { url, jeton, intervalle = 3000
     if (nouvelle !== empreinte) { empreinte = nouvelle; publier(); }
   }
 
+  // Les relectures se chevauchent (minuteur, commandes) : une réponse plus ancienne que la dernière
+  // appliquée est ignorée, sinon l'état reviendrait en arrière et relancerait des automatismes.
+  let departs = 0;
+  let appliquee = 0;
   async function relire() {
-    const etats = await appel('/api/states', {}, DELAI_LECTURE);
+    const rang = ++departs;
+    let etats;
+    try { etats = await appel('/api/states', {}, DELAI_LECTURE); } catch (e) { if (rang < appliquee) return etat; appliquee = rang; throw e; }
+    if (rang < appliquee) return etat;
+    appliquee = rang;
     const parEntite = new Map(etats.map((s) => [s.entity_id, s]));
     brut = parEntite;
     if (meteos.length && Date.now() - previsionsLues > 30 * 60000) lirePrevisions();
@@ -235,7 +261,7 @@ export async function creerHomeAssistant(maison, { url, jeton, intervalle = 3000
       }
       const commandes = commandesDe(maison, action);
       if (action.ambiance) vie.noter('ambiance', (maison.ambiances.find((x) => x.id === action.ambiance) || {}).nom);
-      await envoyer(commandes);
+      const echecs = await envoyer(commandes);
       // Relecture : certaines intégrations rendent la main avant d'avoir changé l'état.
       let lu = await relire();
       let manquants = commandes.filter(({ appareil, modif }) => !confirme(modif, lu[appareil.id]));
@@ -244,7 +270,7 @@ export async function creerHomeAssistant(maison, { url, jeton, intervalle = 3000
         lu = await relire();
         manquants = commandes.filter(({ appareil, modif }) => !confirme(modif, lu[appareil.id]));
       }
-      return { etat: lu, nonConfirmes: manquants.map(({ appareil }) => appareil.id) };
+      return { etat: lu, nonConfirmes: [...new Set([...echecs, ...manquants.map(({ appareil }) => appareil.id)])] };
     },
     ecouter(f) {
       abonnes.add(f);

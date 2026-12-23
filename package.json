@@ -1,6 +1,6 @@
 {
   "name": "domo-hub",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "private": true,
   "description": "Domo Hub, par Kutimo : la maison pilotée depuis une tablette, en local, avec Home Assistant, sans abonnement ni cloud.",
   "keywords": ["domotique", "home-assistant", "tablette", "local"],

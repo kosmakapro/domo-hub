@@ -27,13 +27,13 @@ Si vous préférez le faire installer : <https://kutimo.fr/installation-domotiqu
 
 Les commandes supposent un compte `domo` et le dossier `/opt/domo-hub` ; adaptez-les.
 
-1. Télécharger `domo-hub-1.2.2.tgz` depuis la
+1. Télécharger `domo-hub-1.2.3.tgz` depuis la
    [dernière version publiée](https://github.com/kosmakapro/domo-hub/releases/latest), la copier sur la machine, puis la décompresser :
 
    ```bash
    sudo useradd --system --no-create-home domo     # compte dédié, sans mot de passe
    sudo mkdir -p /opt/domo-hub
-   sudo tar -xzf domo-hub-1.2.2.tgz -C /opt/domo-hub --strip-components=1
+   sudo tar -xzf domo-hub-1.2.3.tgz -C /opt/domo-hub --strip-components=1
    sudo chown -R domo: /opt/domo-hub
    ```
 
@@ -84,7 +84,12 @@ dans Home Assistant, au même endroit.
 | `PORT` | port HTTP | `8088` |
 | `MAISON` | fichier de configuration | `maison.json`, sinon `maison.exemple.json` |
 | `HTTPS_PORT`, `HTTPS_CERT`, `HTTPS_CLE`, `HTTPS_HOTE` | écoute https en plus (voir « Extension ») | absents = http seul |
+| `HOTES` | noms de domaine acceptés en plus, séparés par des virgules (`hub.exemple.fr`) | aucun |
 | `EXTENSION` | dossier d'extension propre à une installation | aucune |
+
+Le hub répond aux adresses IP et aux noms qui n'existent que chez vous (`localhost`, un nom sans point, `.local`, `.lan`,
+`.home`, `.home.arpa`, `.internal`, `.fritz.box`, `.ts.net`). Tout autre nom est refusé (erreur 421), pour qu'un site malveillant
+ne puisse pas se faire passer pour le hub. Si la tablette l'ouvre par votre propre nom de domaine, l'ajouter à `HOTES`.
 
 ## Service systemd
 

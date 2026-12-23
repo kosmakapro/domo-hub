@@ -151,11 +151,13 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     const pousser = () => { attente = null; dernier = Date.now(); envoyerValeur(Number(input.value)); };
     input.addEventListener('pointerdown', () => { tenu = true; });
     input.addEventListener('input', () => {
+      tenu = true;
       remplir();
       if (!attente) attente = setTimeout(pousser, Math.max(0, 200 - (Date.now() - dernier)));
     });
     input.addEventListener('change', () => { clearTimeout(attente); pousser(); tenu = false; });
-    input.addEventListener('blur', () => { tenu = false; });
+    // Un appui sans déplacement n'émet pas « change » : sans ces événements, le curseur resterait figé.
+    ['pointerup', 'pointercancel', 'blur'].forEach((n) => input.addEventListener(n, () => { tenu = false; }));
     return {
       input,
       fixer(v, actif = true) {
@@ -211,7 +213,15 @@ export function monterTablette(racine, { source, langue = 'fr', surPiece, pannea
     } else if (a.type === 'chauffage') {
       const temp = el('p', { class: 'kh-temp' });
       const consigne = el('span', { class: 'kh-consigne' });
-      const regler = (delta) => envoyer({ appareil: a.id, consigne: ((etat[a.id] || {}).consigne || 19) + delta });
+      // Appuis rapprochés : chacun part de la consigne visée, pas de celle que l'appareil n'a pas encore prise.
+      let visee = null;
+      const regler = async (delta) => {
+        const [mini, maxi] = CHAMPS.chauffage.consigne;
+        const c = Math.min(maxi, Math.max(mini, (visee || (etat[a.id] || {}).consigne || 19) + delta));
+        visee = c;
+        await envoyer({ appareil: a.id, consigne: c });
+        if (visee === c) visee = null;
+      };
       const moins = el('button', { type: 'button', class: 'kh-rond', 'aria-label': `${T.moins} (${nom})`, html: icone('moins'), onclick: () => regler(-0.5) });
       const plus = el('button', { type: 'button', class: 'kh-rond', 'aria-label': `${T.plus} (${nom})`, html: icone('plus'), onclick: () => regler(0.5) });
       carte.append(el('div', { class: 'kh-entete' }, entete), temp, el('div', { class: 'kh-reglage' }, [moins, consigne, plus]));

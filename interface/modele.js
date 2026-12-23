@@ -247,7 +247,7 @@ export function lireCommande(maison, commande) {
   const modif = {};
   for (const [cle, valeur] of Object.entries(commande)) {
     if (cle === 'appareil') continue;
-    const regle = regles[cle];
+    const regle = Object.prototype.hasOwnProperty.call(regles, cle) ? regles[cle] : null;
     if (!regle) throw new CommandeInvalide(`« ${cle} » ne s'applique pas à ${appareil.id}`);
     if (regle === 'bool') {
       if (typeof valeur !== 'boolean') throw new CommandeInvalide(`« ${cle} » attend vrai ou faux`);
